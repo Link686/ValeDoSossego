@@ -1,0 +1,133 @@
+# 🌻 Vale do Sossego
+
+Um jogo de construir vila, com visão de cima, para jogar a dois no seu ritmo. Você vê os aldeões andando pelo mapa, cortando árvores, colhendo frutas, minerando e levando tudo para as construções. As obras sobem por etapas, com andaimes e construtor martelando. Nada estraga, ninguém tem pressa e não existe "fim".
+
+Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA). É só HTML, CSS e JavaScript, sem servidor, então dá para hospedar de graça no **GitHub Pages**.
+
+## Como jogar
+
+- **Mapa:** arraste para mover. Use dois dedos, a rodinha do mouse ou `+`/`-` para dar zoom. No PC, as setas e WASD também movem.
+- **Toque numa construção** para ver detalhes, melhorar ou mover. **Toque num recurso** (árvore, arbusto, rocha, ferro, ouro) para mandar aldeões trabalharem nele. **Toque num aldeão** para ver o que ele está fazendo, e **no Caramelo 🐕** para ganhar um presente (a cada 2h).
+- **🔨 Construir:** escolha a construção e posicione onde quiser. Toque ou arraste no mapa: verde pode, vermelho não pode. Depois toque em ✔ Confirmar.
+- **👥 Aldeões:** quantos trabalham em cada recurso. Os livres passeiam pela praça.
+- **📋 Pedidos:** clientes pedem recursos e pagam com ouro, XP e bônus.
+- **📜 Missões:** desafio da semana, missão da história e as 3 missões do dia.
+- **🧭 Expedição** (botão no canto do mapa, a partir do nível 3): mande aldeões explorar.
+- **😊 / 👍 no topo:** felicidade e satisfação da vila. Toque para ver o que ajuda e o que atrapalha.
+- **💑 Casal:** Projeto do Casal, Coreto do Amor e presentes com cartinha.
+- **🗺️ Expandir:** compra mais terra, com novas florestas, rochas e minas de ouro.
+
+### 🎨 Dois estilos de gráfico
+- **🖼️ Detalhado:** o visual suave de sempre.
+- **👾 Pixel art:** arte própria desenhada pixel a pixel, no estilo dos jogos de fazenda em pixel: grama com tufos e flores, caminhos de terra ligando as casas à praça, praça de pedra, árvores com folhagem sombreada, casas com telhas, tijolos, janelas e floreiras, aldeões e bichos animados, neve nos telhados no inverno, janelas acesas e vaga-lumes à noite, borboletas de dia. A interface fica quadradinha.
+- Escolha na tela inicial ou em ⚙️ Opções → Gráficos. Dá para trocar quando quiser, sem perder nada. A escolha vale para o aparelho, então cada um de vocês pode usar o seu estilo.
+
+### Mecânicas
+- **Recursos no mapa:** 🍖 comida (arbustos e plantações), 🪵 madeira (árvores), 🪨 pedra, 🔩 ferro e 🪙 ouro (rochas e veios). Os recursos acabam e voltam a crescer depois de um tempo.
+- **Logística:** os aldeões levam o que coletam até o depósito mais próximo (Centro, Serraria, Moinho, Mineração). Construir depósitos perto dos recursos deixa tudo mais rápido.
+- **17 tipos de construção**, todas com níveis infinitos. O visual muda com o nível: tábuas → base de pedra → enxaimel com floreiras → telhado azul com detalhes dourados. Telhados de telha, chaminés, lampiões e janelas que acendem à noite.
+- **Obras com tempo real**, crescendo aos poucos. Centro da Vila: nível 2 ≈ 24 min, nível 5 ≈ 2h30, nível 10 ≈ 10h, nível 20 ≈ 40h. Cada casa, plantação etc. a mais custa mais que a anterior. O número de obras ao mesmo tempo é limitado pelos construtores.
+- **População:** Casas aumentam o limite e o Centro da Vila treina novos aldeões.
+- **Ferraria:** pesquisas infinitas (machado, foice, picareta, mochila, botas).
+- **Curral:** ovelhas, vacas e galinhas andando, produzindo comida sozinhas.
+- **Beleza:** jardins, poços, torres e estátuas deixam os aldeões mais rápidos.
+- **XP e nível do jogador** sem limite. **Nível da vila** (soma das construções) com títulos, de Acampamento até Lenda do Vale.
+- **Acelerar:** ⏳ Ampulheta (−30 min numa obra, treino ou pesquisa) e 🎉 Festa (todos 2× mais rápidos por 15 min).
+- **Progresso offline:** os aldeões continuam trabalhando com o jogo fechado (até 10h, rendendo menos do que jogando e respeitando o limite do depósito). Ao voltar aparece um resumo.
+- **Dia e noite** conforme o horário real, com janelas acesas à noite.
+- **Presente diário** (sequência de 7 dias) e **conquistas infinitas**.
+- **📜 Missões com história:** 18 missões dos moradores (Prefeito Benê, Dona Cida, Chef Marta...) guiam o começo. Depois aparecem missões novas sem fim. O cartão fica no canto do mapa.
+- **🏆 Desafio da semana:** cada semana tem um tema (colheita, construtores, lenha, comércio, minas, aventura) com medalhas 🥉🥈🥇. A medalha de ouro dá um troféu. Tem **placar com seu par e os amigos**: vejam quem vai mais longe na semana!
+- **🧭 Expedições:** mande 2 a 6 aldeões livres para o Bosque (1h), a Serra (4h), o Rio Dourado (8h) ou as Terras Distantes (12h). Eles somem do mapa e voltam com tesouros, mesmo com o jogo fechado.
+- **🏺 Relíquias:** 12 itens raros achados nas expedições. Cada um dá um bônus para sempre. Complete a coleção!
+- **☀️ Missões do dia:** 3 missões novas por dia (juntar recursos, entregar pedidos, treinar, ajudar visitantes, carinho no Caramelo...). Completar as 3 dá 🎉 + ⏳ de bônus.
+- **😊 Felicidade e 👍 Satisfação:** a satisfação vem das necessidades (comida guardada, casas com espaço, poço, ferramentas, folga, lareira no inverno). A felicidade vem da alegria (beleza, festas, eventos, gatinhos, Caramelo, Coreto, clima). Juntas mudam a coleta de −15% a +15%. Com a vila bem feliz, **famílias novas se mudam** sozinhas de vez em quando.
+- **🥣 Comida:** os aldeões comem um pouquinho (0,4 🍖 por minuto cada, 50% a mais no inverno). Se a comida acabar, ninguém morre: só ficam com fome e tristes até você repor.
+- **Visitantes surpresa:** a cada poucos minutos chega alguém. Toque nele! 🧳 Mercador (ofertas especiais), 🎻 Bardo (festa grátis), 🧙 Viajante (troca comida por ouro), 🐱 Gatinho (adote e ele passa a morar na vila), 🧚 Fada (rara, dá ampulhetas).
+- **Baús 🎁:** às vezes um aldeão acha um baú ao esgotar um recurso. Toque para abrir.
+- **Estações do ano** (calendário do Brasil) mudam o visual e a coleta:
+  - ☀️ Verão: madeira +15%, comida +5%, pedra −15%.
+  - 🍂 Outono: comida +25% (colheita), ouro −15%.
+  - ❄️ Inverno: comida −35% (neve nas plantações), madeira −15%, ferro +15%, pedra +10%. Aldeões andam mais devagar e comem mais.
+  - 🌸 Primavera: comida e madeira +10%, ferro −15% (lama nas minas).
+  - Toque na estação no topo para ver os efeitos atuais.
+- **Eventos com presente:** 🎄 Natal (15/12 a 6/1), 🌽 Festa Junina (junho e começo de julho, com fogueira e bandeirinhas), 💘 Dia dos Namorados (12/6) e 💕 **aniversário de namoro** (escolha a data em ⚙️ Opções). Cada evento dá um presente por ano.
+- **💑 Projeto do Casal:** escolham um ao outro como par (🤍 em 👥 Amigos). Doem recursos para juntar pontos de amor. Os pontos dos dois somam (os do par chegam quando ele/ela manda o link da vila de novo). Cada estágio dá recompensas e faz o **Coreto do Amor** crescer, com luzinhas e corações.
+- **💌 Presentes:** mande recursos com uma cartinha. O presente vira um link, e quem abrir recebe uma vez só.
+- **Amigos:** compartilhe o link da sua vila. Quem abrir **visita sua vila de verdade**, no mapa, com os aldeões andando, e pode "ajudar" uma vez por dia (ganha um presentinho). É um retrato do momento do link: mande de novo para mostrar novidades.
+
+### Salvamento
+- **Salva sozinho** a cada 5 segundos e quando o app vai para segundo plano (`localStorage` do aparelho). Um pontinho verde pisca no canto quando salva.
+- Saves, backups e links estragados ou mexidos são limpos ao carregar, para não quebrar o jogo.
+- **Backup:** ⚙️ → *Baixar backup* ou *Copiar backup*. Serve para trocar de aparelho ou de navegador.
+- ⚠️ **iPhone:** o Safari pode apagar dados de sites que ficam muitos dias sem uso. **Instale na tela inicial** (Compartilhar → *Adicionar à Tela de Início*) e faça backup de vez em quando.
+
+## Publicar no GitHub Pages (grátis)
+
+1. Crie um repositório no GitHub chamado `ValeDoSossego` (pode ser público).
+2. Nesta pasta, rode:
+   ```powershell
+   git init
+   git add .
+   git commit -m "Vale do Sossego"
+   git branch -M main
+   git remote add origin https://github.com/SEU_USUARIO/ValeDoSossego.git
+   git push -u origin main
+   ```
+3. No GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`** → Save.
+4. Em 1 ou 2 minutos o jogo fica em `https://SEU_USUARIO.github.io/ValeDoSossego/`.
+5. No celular, abra esse link e instale:
+   - **Android (Chrome):** menu ⋮ → *Instalar app* / *Adicionar à tela inicial*.
+   - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
+   - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
+
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v7'` em `sw.js` para `v8`, `v9`... Assim os aparelhos baixam a versão nova.
+
+## Rodar localmente
+
+```powershell
+python -m http.server 8765
+```
+Depois abra http://localhost:8765
+
+## Estrutura
+
+```
+index.html            página principal
+style.css             visual
+js/data.js            recursos, construções, pesquisas, conquistas (ajuste o balanceamento aqui)
+js/world.js           mapa, estado, economia e salvamento
+js/sim.js             aldeões, animais, cachorro e partículas
+js/extras.js          visitantes, baús, estações, eventos, missões, humor, expedições, desafio da semana, casal e presentes
+tools/bot.js          robô de calibragem da dificuldade (não vai para o jogo)
+js/render.js          desenho do mapa no canvas (modo detalhado)
+js/pixel.js           desenho do mapa no modo pixel art
+js/ui.js              painéis, controles de toque/mouse e loop do jogo
+sw.js                 service worker (funciona offline)
+manifest.webmanifest  dados de instalação do app
+icons/                ícones
+```
+
+## Dificuldade
+
+O ritmo foi calibrado com um robô que joga sozinho e acelera o tempo ([tools/bot.js](tools/bot.js)). Jogando 2 vezes por dia, 30 minutos cada:
+
+| Tempo | Nível | Centro da Vila | Aldeões |
+|---|---|---|---|
+| 1ª hora | 4 | 3 | ~20 |
+| 1 semana | ~12 | 7 | ~55 |
+| 1 mês | ~25 | 13 | ~160 |
+
+Para rodar o robô: abra o jogo, aperte F12 e cole no console:
+```js
+eval(await (await fetch('tools/bot.js')).text()); await botRun({ hours: 0.5, sessions: 14, offlineHours: 11.5 })
+```
+⚠️ Ele apaga o save do navegador onde rodar. Use em outro navegador ou faça backup antes.
+
+Os números ficam em `js/data.js` e no começo de `js/world.js` (`needXP`, `bldCost`, `bldTime`, `trainTime`, `ORDER_WAIT`, limites da lojinha).
+
+## Ideias para depois
+- Vila de amigos **ao vivo** (sem precisar mandar link de novo) usando o Firebase gratuito (plano Spark).
+- Notificações quando as coisas ficarem prontas.
+- Mais decorações (cercas, caminhos, bancos) para enfeitar à vontade.
+- Caminhos/estradas entre construções e desvio de obstáculos para os aldeões.

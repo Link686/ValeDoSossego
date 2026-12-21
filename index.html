@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Vale do Sossego</title>
+  <meta name="description" content="Construa e cuide da sua vila no seu ritmo.">
+  <meta name="theme-color" content="#7cc26b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sossego">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="top"></header>
+    <div id="stage">
+      <canvas id="map"></canvas>
+      <div id="leftcol">
+        <button id="dailyBtn" class="floatbtn" data-a="daily" hidden>🎁<span>Presente</span></button>
+        <button id="eventBtn" class="floatbtn ev" data-a="eventGift" hidden></button>
+        <button id="expBtn" class="floatbtn exp" data-a="open" data-v="expedicao" hidden></button>
+        <button id="questCard" data-a="open" data-v="missoes" hidden></button>
+      </div>
+      <div id="visitbar" class="card"></div>
+      <div id="placebar" class="card" hidden>
+        <div class="grow1"><b id="placeName"></b><br><small id="placeHint"></small></div>
+        <button class="btn" data-a="placeCancel">✖</button>
+        <button class="btn go" id="placeOk" data-a="placeOk">✔ Confirmar</button>
+      </div>
+    </div>
+    <nav id="bottom">
+      <button data-a="open" data-v="build"><span>🔨</span>Construir</button>
+      <button data-a="open" data-v="aldeoes"><span>👥</span>Aldeões<i class="badge" hidden></i></button>
+      <button data-a="open" data-v="pedidos"><span>📋</span>Pedidos<i class="badge" hidden></i></button>
+      <button data-a="open" data-v="missoes"><span>📜</span>Missões<i class="badge" hidden></i></button>
+      <button data-a="open" data-v="casal"><span>💑</span>Casal<i class="badge" hidden></i></button>
+      <button data-a="open" data-v="expandir"><span>🗺️</span>Expandir</button>
+    </nav>
+  </div>
+  <div id="modal"><div id="modalBox"></div></div>
+  <div id="toasts"></div>
+  <div id="saved" title="Jogo salvo"></div>
+  <script src="js/data.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/pixel.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
