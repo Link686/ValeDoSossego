@@ -98,6 +98,7 @@ function updateTimers() {
 let modal = null;
 function effectText(t, L) {
   const D = BUILDINGS[t];
+  if (t === 'capela') return `+${D.deco * L} de beleza · +${Math.min(14, 6 + L)} de felicidade`;
   if (D.deco) return `+${D.deco * L} de beleza`;
   switch (t) {
     case 'centro': return `+${5 + 2 * (L - 1)} pop. · ${Math.min(5, 1 + Math.floor(L / 3))} construtor(es) · guarda ${fmtN(storageAt(L))}`;
@@ -110,6 +111,11 @@ function effectText(t, L) {
     case 'curral': return `${6 * L} 🍖 por minuto · ${Math.min(2 + L, 8)} animais`;
     case 'mercado': return `${Math.min(6, 2 + L)} pedidos · venda +${5 * (L - 1)}%`;
     case 'ferraria': return `Pesquisas até o nível ${2 * L}`;
+    case 'apiario': return `${L} 🪙 por minuto (muda com a estação)`;
+    case 'lago': return `${5 * L} 🍖 por minuto (metade no inverno)`;
+    case 'padaria': return `${4 * L} 🍖 por minuto · +${Math.min(12, 4 + L)} de satisfação`;
+    case 'taverna': return `+${Math.min(18, 4 + L)} de felicidade`;
+    case 'escola': return `+${Math.round(Math.min(0.6, 0.05 * L) * 100)}% de XP`;
   }
   return '';
 }
@@ -774,6 +780,8 @@ function slowTick(dt) {
     if (!(modal && modal.name === 'start')) moodTick(dt);
     S.cf = (S.cf || 0) + (curralRate() / 60) * dt;
     if (S.cf >= 1) { const n = Math.floor(S.cf); S.cf -= n; addRes('comida', n); }
+    S.hf = (S.hf || 0) + (honeyRate() / 60) * dt;
+    if (S.hf >= 1) { const n = Math.floor(S.hf); S.hf -= n; addRes('ouro', n); }
     assignBuilders();
     for (const b of S.blds) if (b.t === 'coreto' && b.l > 0 && !b.up) b.l = Math.max(b.l, 1 + S.loveClaimed);
     renderHUD();

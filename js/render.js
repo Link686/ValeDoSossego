@@ -454,7 +454,7 @@ function drawBld(ctx, b, t) {
   drawBldShape(ctx, b.t, b.l, px, py, pw, ph, t, b);
   if (b.up) drawUpgradeOverlay(ctx, b, t);
   if (W.own && cam.z >= 0.6 && b.t !== 'jardim') {
-    const bx = px + pw - 8, by = py - (b.t === 'torre' ? ph * 0.95 : b.t === 'moinho' ? ph * 0.3 : ph * 0.14);
+    const bx = px + pw - 8, by = py - (b.t === 'torre' ? ph * 0.95 : b.t === 'capela' ? ph * 0.9 : b.t === 'moinho' ? ph * 0.3 : ph * 0.14);
     uiLayer(ctx, ctx => {
       ctx.font = `bold 8px ${uiFont()}`;
       const txt = `Nível ${b.l}`, tw = ctx.measureText(txt).width + 8;
@@ -942,6 +942,154 @@ function drawBldShape(ctx, type, L, px, py, pw, ph, t, b) {
       if (tier >= 2) { shrub(ctx, px + 6, py + ph - 2, 4); shrub(ctx, px + pw - 6, py + ph - 2, 4); }
       break;
     }
+    case 'apiario': {
+      const n = 1 + Math.min(tier, 2);
+      ctx.fillStyle = '#7fbf5a'; ctx.beginPath(); ctx.ellipse(px + pw / 2, py + ph - 6, 15, 6, 0, 0, 7); ctx.fill();
+      for (let i = 0; i < n; i++) {
+        const hx = px + 4 + i * 8 + (n === 1 ? 8 : n === 2 ? 4 : 0), hy = py + ph - 6 - (i % 2) * 3;
+        ctx.fillStyle = '#6b4a2b'; ctx.fillRect(hx + 1, hy - 2, 1.5, 4); ctx.fillRect(hx + 7.5, hy - 2, 1.5, 4);
+        for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#e8b64a' : '#f6cf6a'; rr(ctx, hx, hy - 6 - k * 4, 10 - (k === 3 ? 2 : 0) + 0, 4.5, 2); ctx.fill(); }
+        ctx.fillStyle = tier >= 3 ? GOLD : '#a5653a'; rr(ctx, hx - 1, hy - 21, 12, 4, 1.5); ctx.fill();
+        ctx.fillStyle = '#3a2412'; ctx.fillRect(hx + 4, hy - 7, 3, 2);
+      }
+      for (let i = 0; i < 4 + tier; i++) {
+        const a = t * (2 + i * 0.37) + i * 1.7, bx = px + pw / 2 + Math.cos(a) * (8 + i * 1.5), by = py + ph * 0.3 + Math.sin(a * 1.3) * 6;
+        ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(bx, by, 1.8, 1.3, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#2a1a10'; ctx.fillRect(bx - 0.4, by - 1.2, 0.8, 2.4);
+        ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(bx - 1, by - 2.4, 2, 1);
+      }
+      ctx.fillStyle = FLOWERS[2]; ctx.beginPath(); ctx.arc(px + 2, py + ph - 3, 1.6, 0, 7); ctx.arc(px + pw - 2, py + ph - 4, 1.6, 0, 7); ctx.fill();
+      break;
+    }
+    case 'lago': {
+      const cx = px + pw / 2, cy = py + ph * 0.55, winter = seasonOf() === 'inverno';
+      ctx.fillStyle = '#8f7a5a'; ctx.beginPath(); ctx.ellipse(cx, cy + 2, pw * 0.47, ph * 0.43, 0, 0, 7); ctx.fill();
+      const wg = ctx.createRadialGradient(cx - 8, cy - 4, 3, cx, cy, pw * 0.45);
+      if (winter) { wg.addColorStop(0, '#f2f7ff'); wg.addColorStop(1, '#a9c4e0'); } else { wg.addColorStop(0, '#8fd6f2'); wg.addColorStop(1, '#2f7fb8'); }
+      ctx.fillStyle = wg; ctx.beginPath(); ctx.ellipse(cx, cy, pw * 0.43, ph * 0.37, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) { const rp = ((t * 0.5 + i / 3) % 1); ctx.globalAlpha = 1 - rp; ctx.beginPath(); ctx.ellipse(cx + 10, cy + 2, 4 + rp * 12, 2 + rp * 5, 0, 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      if (!winter) for (const [dx, dy] of [[-30, 4], [-24, 9], [26, -6]]) { ctx.fillStyle = '#4c9a44'; ctx.beginPath(); ctx.ellipse(cx + dx, cy + dy, 4, 2.4, 0.3, 0, 7); ctx.fill(); ctx.fillStyle = '#ff9ab8'; ctx.beginPath(); ctx.arc(cx + dx + 1, cy + dy - 1, 1.3, 0, 7); ctx.fill(); }
+      // juncos
+      for (let i = 0; i < 6; i++) { const rx = px + 6 + i * 3, ry = py + ph - 6; ctx.strokeStyle = '#4f7a34'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + Math.sin(t + i) * 1.2, ry - 9 - (i % 3) * 2); ctx.stroke(); if (i % 2) { ctx.fillStyle = '#7a4a26'; ctx.fillRect(rx - 1, ry - 12 - (i % 3) * 2, 2, 4); } }
+      // píer de madeira com pescador
+      const dx0 = px + pw * 0.62, dy0 = py + ph - 10;
+      ctx.fillStyle = '#5a3a22'; ctx.fillRect(dx0 + 2, dy0 - 2, 2, 9); ctx.fillRect(dx0 + 20, dy0 - 2, 2, 9);
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#b07a48' : '#c8925a'; ctx.fillRect(dx0, dy0 - 14 + i * 2.5, 24, 2.5); }
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.strokeRect(dx0 + 0.5, dy0 - 14, 23, 15);
+      if (tier >= 1) { barrel(ctx, dx0 + 15, dy0 - 4); }
+      // vara de pesca
+      ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(dx0 + 6, dy0 - 9); ctx.lineTo(dx0 - 8, dy0 - 24); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(dx0 - 8, dy0 - 24); ctx.lineTo(dx0 - 10, cy + Math.sin(t * 2) * 1.5); ctx.stroke();
+      ctx.fillStyle = '#e8463c'; ctx.beginPath(); ctx.arc(dx0 - 10, cy + Math.sin(t * 2) * 1.5, 1.6, 0, 7); ctx.fill();
+      if (tier >= 2) { ctx.fillStyle = '#8a5a30'; ctx.beginPath(); ctx.moveTo(px + 14, cy - 6); ctx.lineTo(px + 34, cy - 6); ctx.lineTo(px + 30, cy); ctx.lineTo(px + 18, cy); ctx.fill(); }
+      if (tier >= 3) lantern(ctx, dx0 + 22, dy0 - 1, t);
+      break;
+    }
+    case 'padaria': {
+      const wx = px + 4, ww = pw - 8, wy = py + ph * 0.42, wh = ph * 0.58 - 4;
+      chimney(ctx, px + pw * 0.22, py - 8 - tier * 2, 8, 24);
+      wallFace(ctx, wx, wy, ww, wh, tier, tier >= 2 ? '#f6e4c8' : '#e9cfa6');
+      doorFancy(ctx, px + 10, py + ph - 20, 10, 16, '#8a4a26');
+      windowFancy(ctx, wx + ww - 16, wy + 5, 8, tier);
+      hipRoof(ctx, px + 2, py - ph * 0.08 - tier * 2, pw - 4, ph * 0.52 + tier * 2, tier >= 3 ? '#2f62a8' : '#c0703a', trim);
+      // forno de barro aceso
+      const ox = px + pw - 13, oy = py + ph - 4, glow = 0.65 + 0.35 * Math.sin(t * 5) * Math.sin(t * 2.3);
+      ctx.fillStyle = '#a5552f'; ctx.beginPath(); ctx.ellipse(ox, oy, 12, 12, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#c8774a'; ctx.beginPath(); ctx.ellipse(ox - 3, oy - 6, 6, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.ellipse(ox, oy, 5.5, 6, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = `rgba(255,150,50,${glow})`; ctx.beginPath(); ctx.ellipse(ox, oy, 4, 4, 0, Math.PI, 0); ctx.fill();
+      if (nightAlpha() > 0.05) lights.push({ x: ox, y: oy - 3, r: 26 });
+      // placa com pão
+      ctx.fillStyle = '#5a3a22'; ctx.fillRect(px + 24, py + ph * 0.44, 12, 1.5);
+      ctx.fillStyle = '#f2e2c0'; rr(ctx, px + 24, py + ph * 0.47, 13, 8, 2); ctx.fill(); ctx.strokeStyle = '#8a5a30'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#d9a050'; ctx.beginPath(); ctx.ellipse(px + 30.5, py + ph * 0.47 + 4, 4.5, 2.2, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#a86e2a'; ctx.beginPath(); ctx.moveTo(px + 28.5, py + ph * 0.47 + 3); ctx.lineTo(px + 29.5, py + ph * 0.47 + 5); ctx.moveTo(px + 31.5, py + ph * 0.47 + 3); ctx.lineTo(px + 32.5, py + ph * 0.47 + 5); ctx.stroke();
+      sack(ctx, px + 1, py + ph - 1);
+      if (tier >= 1) { ctx.fillStyle = '#d9a050'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(px + 22 + i * 5, py + ph - 3, 2.5, 1.5, 0.3, 0, 7); ctx.fill(); } }
+      if (tier >= 2) shrub(ctx, px + 2, py + ph * 0.7, 3.5);
+      break;
+    }
+    case 'taverna': {
+      const wx = px + 4, ww = pw - 8, wy = py + ph * 0.36, wh = ph * 0.64 - 4;
+      chimney(ctx, px + pw * 0.75, py - 12, 8, 24);
+      if (tier >= 2) bricks(ctx, wx, wy + wh * 0.55, ww, wh * 0.45, '#857f74', '#aaa395', 6, 3);
+      wallFace(ctx, wx, wy, ww, tier >= 2 ? wh * 0.55 : wh, tier, '#d9b88a');
+      doorFancy(ctx, px + pw / 2 - 6, py + ph - 21, 12, 17, '#6b3a1e');
+      const lit = nightAlpha() > 0.05;
+      for (const x of [wx + 6, wx + 22, wx + ww - 32, wx + ww - 16]) if (Math.abs(x + 4 - (px + pw / 2)) > 10) windowFancy(ctx, x, wy + 7, 9, Math.max(tier, lit ? 3 : tier));
+      hipRoof(ctx, px + 1, py - ph * 0.12, pw - 2, ph * 0.5, tier >= 3 ? '#2f62a8' : '#7a4a2a', trim);
+      // placa com caneca
+      ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + pw / 2 + 9, wy + 2); ctx.lineTo(px + pw / 2 + 20, wy + 2); ctx.stroke();
+      const sw = Math.sin(t * 1.5) * 0.08;
+      ctx.save(); ctx.translate(px + pw / 2 + 17, wy + 3); ctx.rotate(sw);
+      ctx.fillStyle = '#6b4a2b'; rr(ctx, -6, 0, 12, 10, 2); ctx.fill();
+      ctx.fillStyle = '#f0b429'; ctx.fillRect(-3, 2.5, 5, 6); ctx.fillStyle = '#fff6e0'; ctx.fillRect(-3.5, 1.5, 6, 2);
+      ctx.strokeStyle = '#f0b429'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(2.8, 5.5, 2, -1.4, 1.4); ctx.stroke();
+      ctx.restore();
+      barrel(ctx, px + 2, py + ph - 1); barrel(ctx, px + 10, py + ph);
+      // mesa na frente
+      ctx.fillStyle = '#8a5a30'; ctx.fillRect(px + pw - 22, py + ph - 8, 14, 3); ctx.fillRect(px + pw - 20, py + ph - 5, 2, 5); ctx.fillRect(px + pw - 12, py + ph - 5, 2, 5);
+      ctx.fillStyle = '#f0b429'; ctx.fillRect(px + pw - 19, py + ph - 11, 3, 3); ctx.fillRect(px + pw - 13, py + ph - 11, 3, 3);
+      if (lit) { lights.push({ x: px + pw / 2, y: py + ph - 12, r: 34 }); if (Math.floor(t * 2) % 2) { ctx.fillStyle = 'rgba(80,60,40,.8)'; ctx.font = '7px sans-serif'; ctx.fillText('♪', px + pw / 2 - 16 + Math.sin(t) * 3, wy - 2); } }
+      if (tier >= 3) { lantern(ctx, px + pw - 5, py + ph - 1, t); }
+      break;
+    }
+    case 'capela': {
+      const wx = px + 8, ww = pw - 16, wy = py + ph * 0.34, wh = ph * 0.66 - 4;
+      if (tier >= 1) bricks(ctx, wx, wy, ww, wh, '#c9c1b2', '#e0d9cb', 7, 3.5); else wallFace(ctx, wx, wy, ww, wh, 0, '#e6dcc6');
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.strokeRect(wx + 0.5, wy + 0.5, ww - 1, wh - 1);
+      // telhado de duas águas
+      const R = tier >= 3 ? '#2f62a8' : tier >= 1 ? '#a83232' : '#8f5634';
+      ctx.fillStyle = shade(R, 0.8); ctx.beginPath(); ctx.moveTo(wx - 5, wy + 2); ctx.lineTo(px + pw / 2, wy - 18); ctx.lineTo(wx + ww + 5, wy + 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shade(R, 1.1); ctx.beginPath(); ctx.moveTo(wx - 5, wy + 2); ctx.lineTo(px + pw / 2, wy - 18); ctx.lineTo(px + pw / 2, wy + 2); ctx.closePath(); ctx.fill();
+      // torre do sino
+      const tw = 14, tx = px + pw / 2 - tw / 2, th = 24 + tier * 4, ty = wy - 14 - th;
+      if (tier >= 1) bricks(ctx, tx, ty, tw, th, '#c9c1b2', '#e0d9cb', 5, 3); else { ctx.fillStyle = '#e6dcc6'; ctx.fillRect(tx, ty, tw, th); }
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
+      ctx.fillStyle = '#2a2030'; rr(ctx, tx + 3, ty + 4, tw - 6, 9, 4); ctx.fill();
+      const sw = Math.sin(t * 2.4) * 0.35;
+      ctx.save(); ctx.translate(tx + tw / 2, ty + 5); ctx.rotate(sw);
+      ctx.fillStyle = tier >= 2 ? GOLD : '#b8862a'; ctx.beginPath(); ctx.moveTo(-3, 6); ctx.quadraticCurveTo(-3, 0, 0, 0); ctx.quadraticCurveTo(3, 0, 3, 6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      cone(ctx, tx - 3, ty + 1, tw + 6, 16 + tier * 2, R);
+      ctx.fillStyle = tier >= 3 ? GOLD : '#d8d0c0'; const sy = ty - 16 - tier * 2;
+      ctx.fillRect(tx + tw / 2 - 0.8, sy - 8, 1.6, 8); ctx.fillRect(tx + tw / 2 - 3, sy - 6, 6, 1.6);
+      // porta em arco e vitral
+      ctx.fillStyle = '#5a3a22'; ctx.beginPath(); ctx.moveTo(px + pw / 2 - 6, py + ph - 4); ctx.lineTo(px + pw / 2 - 6, py + ph - 14); ctx.arc(px + pw / 2, py + ph - 14, 6, Math.PI, 0); ctx.lineTo(px + pw / 2 + 6, py + ph - 4); ctx.fill();
+      ctx.fillStyle = '#7a5232'; ctx.fillRect(px + pw / 2 - 0.5, py + ph - 19, 1, 15);
+      const vit = ctx.createRadialGradient(px + pw / 2, wy + 8, 1, px + pw / 2, wy + 8, 6);
+      vit.addColorStop(0, '#ffe066'); vit.addColorStop(0.5, '#e75480'); vit.addColorStop(1, '#3d6fd6');
+      ctx.fillStyle = vit; ctx.beginPath(); ctx.arc(px + pw / 2, wy + 8, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#4a3a2a'; ctx.stroke();
+      for (const x of [wx + 3, wx + ww - 8]) { ctx.fillStyle = '#3d6fd6'; rr(ctx, x, wy + 16, 5, 11, 2.5); ctx.fill(); ctx.fillStyle = '#ffd84a'; ctx.fillRect(x + 2, wy + 18, 1, 7); }
+      if (nightAlpha() > 0.05) lights.push({ x: px + pw / 2, y: wy + 12, r: 28 });
+      if (tier >= 2) { shrub(ctx, px + 4, py + ph - 1, 4.5); shrub(ctx, px + pw - 4, py + ph - 1, 4.5); }
+      break;
+    }
+    case 'escola': {
+      const wx = px + 3, ww = pw - 6, wy = py + ph * 0.4, wh = ph * 0.6 - 4;
+      wallFace(ctx, wx, wy, ww, wh, tier, tier >= 2 ? '#f4e2c4' : '#d98a5a');
+      doorFancy(ctx, px + pw / 2 - 5, py + ph - 19, 10, 15, '#3d5a8a');
+      windowFancy(ctx, wx + 4, wy + 6, 9, tier); windowFancy(ctx, wx + ww - 13, wy + 6, 9, tier);
+      hipRoof(ctx, px + 1, py - ph * 0.08, pw - 2, ph * 0.5, tier >= 3 ? '#2f62a8' : '#4a6a52', trim);
+      // torrinha com sino
+      const bx = px + pw / 2;
+      ctx.fillStyle = '#f4ead8'; ctx.fillRect(bx - 5, py - ph * 0.08 - 10, 10, 10);
+      ctx.fillStyle = '#2a2030'; ctx.fillRect(bx - 3, py - ph * 0.08 - 8, 6, 6);
+      ctx.fillStyle = '#e2b007'; ctx.beginPath(); ctx.arc(bx, py - ph * 0.08 - 4, 2.2, Math.PI, 0); ctx.fill();
+      hipRoof(ctx, bx - 7, py - ph * 0.08 - 17, 14, 8, tier >= 3 ? '#2f62a8' : '#4a6a52', trim);
+      // lousa/placa com ABC
+      ctx.fillStyle = '#2f4a3a'; rr(ctx, bx - 9, wy - 1, 18, 8, 1.5); ctx.fill(); ctx.strokeStyle = '#8a5a30'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 5.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ABC', bx, wy + 5); ctx.textAlign = 'left';
+      // pilha de livros e balanço
+      for (let i = 0; i < 3; i++) { ctx.fillStyle = ['#e05a4f', '#3d8fd6', '#f0b429'][i]; ctx.fillRect(px + 2 - i * 0.5, py + ph - 3 - i * 2.5, 8, 2.5); }
+      if (tier >= 1) { ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + pw - 12, py + ph); ctx.lineTo(px + pw - 9, py + ph - 14); ctx.lineTo(px + pw - 3, py + ph - 14); ctx.lineTo(px + pw, py + ph); ctx.stroke();
+        const s2 = Math.sin(t * 2) * 2; ctx.strokeStyle = '#aaa'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(px + pw - 8, py + ph - 14); ctx.lineTo(px + pw - 8 + s2, py + ph - 5); ctx.moveTo(px + pw - 4, py + ph - 14); ctx.lineTo(px + pw - 4 + s2, py + ph - 5); ctx.stroke();
+        ctx.fillStyle = '#c8302e'; ctx.fillRect(px + pw - 9 + s2, py + ph - 5, 6, 1.5); }
+      if (tier >= 2) flag(ctx, wx + 2, wy - 4, t, '#3d8fd6', 14);
+      break;
+    }
     case 'coreto': {
       const cx = px + pw / 2, cy = py + ph * 0.7;
       if (L >= 2) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; ctx.fillStyle = FLOWERS[i % FLOWERS.length]; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 27, cy + Math.sin(a) * 12, 2, 0, 7); ctx.fill(); }
@@ -1219,7 +1367,7 @@ function drawPart(ctx, p) {
 
 // ---------- toque no mapa ----------
 // Quanto o desenho de cada construção sobe acima da sua base (em quadradinhos)
-const BLD_TOP = { casa: 0.75, centro: 1.7, fazenda: 0.15, serraria: 0.55, moinho: 1.8, mina: 0.35, jardim: 0.15, armazem: 0.75, poco: 0.9, curral: 0.6, mercado: 0.6, ferraria: 1.1, torre: 3.9, coreto: 1.7, estatua: 1.7 };
+const BLD_TOP = { casa: 0.75, centro: 1.7, fazenda: 0.15, serraria: 0.55, moinho: 1.8, mina: 0.35, jardim: 0.15, armazem: 0.75, poco: 0.9, curral: 0.6, mercado: 0.6, ferraria: 1.1, torre: 3.9, coreto: 1.7, estatua: 1.7, apiario: 0.4, lago: 0.1, padaria: 0.8, taverna: 0.8, capela: 2.6, escola: 1.0 };
 // Toque: pega o que está desenhado POR CIMA no ponto tocado (o mesmo que o olho vê).
 // Cada coisa tem uma caixa do tamanho do seu desenho; ganha a que está mais à frente.
 function hitTest(wx, wy, pad = 0) {

@@ -379,6 +379,7 @@ function moodInfo() {
   if (free >= 3) sat.push({ e: '🏠', n: 'Casas com espaço', v: 10 });
   else if (free <= 0) sat.push({ e: '🏠', n: 'Casas lotadas', v: -5 });
   if (built('poco').length) sat.push({ e: '💧', n: 'Água fresca do poço', v: 8 });
+  if (built('padaria').length) sat.push({ e: '🥖', n: 'Pão quentinho da padaria', v: Math.min(12, 4 + maxLvType('padaria')) });
   const tl = Object.values(S.tech).reduce((a, v) => a + v, 0);
   if (tl) sat.push({ e: '⚒️', n: 'Boas ferramentas', v: Math.min(15, tl * 2) });
   if (idleCount() >= 1) sat.push({ e: '🌼', n: 'Alguém de folga passeando', v: 5 });
@@ -392,6 +393,8 @@ function moodInfo() {
   const pets = S.cats.length * 3 + (petReady() ? 0 : 5);
   if (pets) fel.push({ e: '🐾', n: 'Bichinhos felizes (gatos e carinho no Caramelo)', v: Math.min(15, pets) });
   if (S.blds.some(b => b.t === 'coreto' && b.l > 0)) fel.push({ e: '💕', n: 'Amor no ar (Coreto)', v: Math.min(12, 4 + S.loveClaimed * 2) });
+  if (built('taverna').length) fel.push({ e: '🍺', n: 'Cantoria na taverna', v: Math.min(18, 4 + maxLvType('taverna')) });
+  if (built('capela').length) fel.push({ e: '⛪', n: 'Sinos da capela', v: Math.min(14, 6 + maxLvType('capela')) });
   const se = seasonOf();
   if (se === 'primavera' || se === 'verao') fel.push({ e: SEASONS[se].e, n: 'Clima gostoso', v: 5 });
   else if (se === 'inverno') fel.push({ e: '❄️', n: 'Dias frios e curtos', v: -5 });

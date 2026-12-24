@@ -68,6 +68,18 @@ const BUILDINGS = {
               d: 'Monumento do casal. Cresce com o Projeto do Casal 💑 (escolha seu par em Amigos).' },
   estatua:  { n: 'Estátua',   e: '🗿', w: 2, h: 2, lv: 10, cost: { pedra: 250, ouro: 120 }, t: 300, max: c => Math.floor(c / 3), deco: 10,
               d: 'Uma homenagem aos fundadores. Muita beleza.' },
+  apiario:  { n: 'Apiário',   e: '🐝', w: 1, h: 1, lv: 3, cost: { madeira: 60, comida: 40 }, t: 45, max: c => 1 + Math.floor(c / 2),
+              d: 'Colmeias: o mel vira ouro sozinho, até com o jogo fechado. Rende mais na primavera e quase nada no inverno.' },
+  lago:     { n: 'Lago de Pesca', e: '🎣', w: 3, h: 2, lv: 3, cost: { madeira: 100, pedra: 40 }, t: 90, max: c => 1 + Math.floor(c / 3),
+              d: 'Peixe fresco: comida sozinha, até com o jogo fechado. No inverno o lago congela e pesca menos.' },
+  padaria:  { n: 'Padaria',   e: '🥖', w: 2, h: 2, lv: 4, cost: { madeira: 150, pedra: 60, comida: 50 }, t: 120, max: c => 1 + Math.floor(c / 4),
+              d: 'Pão quentinho: faz comida sozinha e deixa os aldeões mais satisfeitos.' },
+  taverna:  { n: 'Taverna',   e: '🍺', w: 3, h: 2, lv: 5, cost: { madeira: 220, pedra: 80, ouro: 40 }, t: 200, max: () => 1,
+              d: 'Música e conversa no fim do dia. Deixa todo mundo mais feliz.' },
+  capela:   { n: 'Capela',    e: '⛪', w: 2, h: 2, lv: 6, cost: { madeira: 120, pedra: 220, ouro: 60 }, t: 240, max: () => 1, deco: 4,
+              d: 'Sinos tocando ao longe: dá beleza e paz, e a vila fica mais feliz.' },
+  escola:   { n: 'Escola',    e: '📚', w: 2, h: 2, lv: 7, cost: { madeira: 200, pedra: 150, ouro: 80 }, t: 260, max: () => 1,
+              d: 'Os aldeões aprendem coisas novas: toda XP que vocês ganham aumenta.' },
 };
 
 // Pesquisas da Ferraria (níveis infinitos)

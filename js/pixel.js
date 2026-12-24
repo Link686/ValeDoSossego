@@ -567,8 +567,8 @@ PB.flag = function (x, y, c) { this.r(x, y, 1, 10, STONE[1]); this.p(x, y - 1, G
 // CONSTRUÇÕES — cada tipo em 4 fases (níveis 1, 3, 6 e 10)
 // o: { X0,Y0,X1,Y1 (pegada no sprite), bw,bh, tier, lit, snow, lv }
 // ======================================================
-const UPH = { casa: 20, centro: 38, fazenda: 6, serraria: 18, moinho: 40, mina: 14, jardim: 6, armazem: 22, poco: 18, curral: 14, mercado: 20, ferraria: 28, torre: 62, coreto: 32, estatua: 34 };
-const FLATP = { fazenda: 1, curral: 1, jardim: 1 };
+const UPH = { casa: 20, centro: 38, fazenda: 6, serraria: 18, moinho: 40, mina: 14, jardim: 6, armazem: 22, poco: 18, curral: 14, mercado: 20, ferraria: 28, torre: 62, coreto: 32, estatua: 34, apiario: 20, lago: 6, padaria: 22, taverna: 24, capela: 46, escola: 26 };
+const FLATP = { fazenda: 1, curral: 1, jardim: 1, lago: 1 };
 const BLD = {};
 BLD.casa = (b, o) => {
   const T = o.tier, Y = o.Y0, lit = o.lit;
@@ -877,6 +877,101 @@ BLD.estatua = (b, o) => {
   b.bush(5, Y + 27, 4, 3.5); b.bush(39, Y + 27, 4, 3.5);
   b.flowers(14, Y + 30, 16, ['#ff9ab8', '#ffd84a', '#ffffff']);
 };
+BLD.apiario = (b, o) => {
+  const T = o.tier, Y = o.Y0, n = 1 + Math.min(T, 1);
+  b.ellFn(14, Y + 13, 9, 3, (px, py) => (bay(px, py) < 0.4 ? GREEN[3] : GREEN[4]));
+  for (let i = 0; i < n; i++) {
+    const x = n === 1 ? 10 : 6 + i * 9, y = Y + 13 - i;
+    b.r(x + 1, y - 1, 1, 2, WOOD[2]); b.r(x + 6, y - 1, 1, 2, WOOD[2]);
+    for (let k = 0; k < 4; k++) b.rf(x, y - 4 - k * 3, 8, 3, (px, py, ii, j) => (j === 2 ? GOLDR[2] : ii === 0 ? GOLDR[5] : ii === 7 ? GOLDR[2] : GOLDR[k % 2 ? 3 : 4]));
+    b.r(x - 1, y - 17, 10, 2, T >= 3 ? GOLDR[4] : WOOD[3]); b.r(x - 1, y - 17, 10, 1, T >= 3 ? GOLDR[5] : WOOD[4]);
+    b.r(x + 3, y - 6, 2, 1, OUTC);
+  }
+  b.p(4, Y + 14, PINK[4]); b.p(23, Y + 13, '#ffd84a'); b.p(5, Y + 15, GREEN[3]); b.p(22, Y + 14, GREEN[3]);
+  b.meta.bees = [14, Y - 2];
+};
+BLD.lago = (b, o) => {
+  const T = o.tier, Y = o.Y0, ice = o.snow;
+  b.ellFn(30, Y + 17, 23, 13, (px, py) => (py > Y + 20 ? DIRT[2] : DIRT[3]));
+  b.ellFn(30, Y + 16, 21, 11, (px, py) => {
+    const d = Math.hypot((px - 30) / 21, (py - Y - 16) / 11);
+    if (ice) return d > 0.85 ? SNOWP[3] : bay(px, py) < 0.08 ? WHITE[5] : SNOWP[4];
+    return d > 0.86 ? WATER[2] : d > 0.6 ? WATER[3] : (bay(px, py) < 0.06 ? WATER[5] : WATER[4]);
+  });
+  if (!ice) for (const [x, y] of [[14, Y + 18], [19, Y + 22], [44, Y + 11]]) { b.ell(x, y, 2.5, 1.5, GREEN[4]); b.p(x, y - 1, PINK[4]); }
+  for (let i = 0; i < 6; i++) { const x = 8 + i * 2, h = 5 + (i % 3) * 2; b.r(x, Y + 28 - h, 1, h, GREEN[2]); if (i % 2) b.r(x, Y + 27 - h, 1, 3, WOOD[2]); }
+  // píer
+  b.rf(36, Y + 18, 14, 9, (px, py, i, j) => (j % 3 === 2 ? WOOD[2] : i === 0 ? WOOD[5] : WOOD[4]));
+  b.r(37, Y + 27, 1, 4, WOOD[1]); b.r(48, Y + 27, 1, 4, WOOD[1]);
+  b.line(40, Y + 19, 32, Y + 8, WOOD[3]); b.line(32, Y + 8, 31, Y + 16, WHITE[4]); b.p(31, Y + 16, RED[4]);
+  if (T >= 1) b.barrel(44, Y + 22);
+  if (T >= 2) { b.r(16, Y + 11, 10, 2, WOOD[3]); b.r(17, Y + 13, 8, 1, WOOD[2]); }
+  if (T >= 3) b.lamp(50, Y + 27, o.lit);
+};
+BLD.padaria = (b, o) => {
+  const T = o.tier, Y = o.Y0, lit = o.lit;
+  const R = T >= 3 ? BLUE : rampOf('#c0703a');
+  b.plaster(8, Y + 13, 28, 17, { braces: T === 1, R: T >= 2 ? WHITE : PLAST });
+  if (T >= 1) b.stone(8, Y + 27, 28, 3);
+  b.door(11, Y + 19, 6, 10, rampOf('#8a4a26'));
+  b.win(27, Y + 16, { lit, shut: T >= 2 ? GREEN : undefined, box: T >= 2 ? 1 : 0 });
+  b.roof(5, Y - 5, 34, 19, R, { ins: 4, snow: o.snow, gold: T >= 3 });
+  b.chim(12, Y - 10, 4, 9);
+  // forno de barro
+  b.ellFn(33, Y + 30, 7, 7, (px, py) => (py < Y + 26 && px < 33 ? '#d0845a' : py > Y + 28 ? '#7a3a22' : '#a5552f'));
+  b.rf(31, Y + 26, 5, 4, () => '#2a1a10'); b.meta.glow = [32, Y + 27, 3, 3];
+  // placa
+  b.r(20, Y + 14, 6, 4, PLAST[5]); b.r(21, Y + 15, 4, 2, THATCH[3]); b.p(22, Y + 15, THATCH[5]);
+  b.sack(2, Y + 31);
+  if (T >= 1) { for (let i = 0; i < 3; i++) { b.r(19 + i * 3, Y + 31, 2, 1, THATCH[3]); b.p(19 + i * 3, Y + 30, THATCH[4]); } }
+};
+BLD.taverna = (b, o) => {
+  const T = o.tier, Y = o.Y0;
+  const R = T >= 3 ? BLUE : T >= 1 ? rampOf('#7a4a2a') : THATCH;
+  if (T >= 2) b.stone(8, Y + 20, 44, 10);
+  (T >= 1 ? b.plaster.bind(b) : b.plank.bind(b))(8, Y + 10, 44, T >= 2 ? 10 : 20, T >= 1 ? { braces: true } : undefined);
+  b.door(27, Y + 18, 7, 11, rampOf('#6b3a1e'), { lit: o.lit });
+  for (const x of [12, 19, 40, 46]) b.win(x, Y + 13, { w: 4, h: 4, lit: o.lit || x % 2 === 0 });
+  b.roof(5, Y - 7, 50, 18, R, { ins: 5, thatch: T === 0, snow: o.snow, gold: T >= 3 });
+  b.chim(44, Y - 13, 4, 9);
+  // placa com caneca
+  b.r(35, Y + 12, 6, 1, WOOD[1]); b.r(37, Y + 13, 5, 5, WOOD[3]); b.r(38, Y + 14, 2, 3, GOLDR[4]); b.p(38, Y + 14, WHITE[5]); b.p(40, Y + 15, GOLDR[3]);
+  b.barrel(2, Y + 31); b.barrel(8, Y + 32);
+  b.r(44, Y + 28, 9, 2, WOOD[4]); b.r(45, Y + 30, 1, 2, WOOD[2]); b.r(51, Y + 30, 1, 2, WOOD[2]); b.p(46, Y + 27, GOLDR[4]); b.p(50, Y + 27, GOLDR[4]);
+  if (T >= 3) b.lamp(55, Y + 31, o.lit);
+};
+BLD.capela = (b, o) => {
+  const T = o.tier, Y = o.Y0, lit = o.lit;
+  const R = T >= 3 ? BLUE : T >= 1 ? RED : WOOD, W2 = T >= 1 ? STONE : PLAST;
+  if (T >= 1) b.stone(11, Y + 10, 22, 20); else b.plaster(11, Y + 10, 22, 20, { timber: false });
+  b.polyFn([[22, Y - 2], [35, Y + 11], [9, Y + 11]], (px) => R[px < 22 ? 4 : 2]);
+  for (let x = 9; x <= 35; x++) b.p(x, Y + 11, R[1]);
+  if (T >= 1) b.stone(17, Y - 24, 10, 24, STONE, 4); else b.plaster(17, Y - 24, 10, 24, { timber: false });
+  b.r(19, Y - 21, 6, 6, '#20162a'); b.r(21, Y - 19, 2, 3, T >= 2 ? GOLDR[4] : GOLDR[3]); b.p(21, Y - 20, GOLDR[5]);
+  b.cone(15, Y - 38, 14, 14, R, { snow: o.snow, gold: T >= 3 });
+  b.r(21, Y - 44, 2, 6, T >= 3 ? GOLDR[4] : WHITE[4]); b.r(19, Y - 42, 6, 2, T >= 3 ? GOLDR[4] : WHITE[4]);
+  b.r(19, Y + 19, 6, 11, WOOD[1]); b.r(20, Y + 18, 4, 1, WOOD[1]); b.rf(20, Y + 19, 4, 11, (px, py, i) => (i === 1 ? WOOD[2] : WOOD[3]));
+  b.r(19, Y + 30, 6, 1, STONE[4]);
+  b.rf(20, Y + 12, 4, 4, (px, py, i, j) => ((i + j) % 2 ? PINK[4] : lit ? '#ffe08a' : BLUE[4]));
+  for (const x of [13, 29]) b.rf(x, Y + 16, 3, 7, (px, py, i, j) => (j === 0 && i !== 1 ? W2[3] : lit ? '#ffc65a' : j % 3 === 1 ? '#ffd84a' : BLUE[3]));
+  if (lit) b.meta.lights.push([22, Y + 14, 12]);
+  if (T >= 2) { b.bush(6, Y + 28, 4, 3.5); b.bush(38, Y + 28, 4, 3.5); }
+  if (T >= 1) b.flowers(10, Y + 31, 8, ['#ffffff', '#ff9ab8']);
+};
+BLD.escola = (b, o) => {
+  const T = o.tier, Y = o.Y0, lit = o.lit;
+  const R = T >= 3 ? BLUE : rampOf('#4a6a52');
+  if (T >= 2) b.plaster(7, Y + 12, 30, 18, { timber: false, R: WHITE }); else b.plank(7, Y + 12, 30, 18, rampOf('#d98a5a'));
+  b.door(19, Y + 19, 6, 10, rampOf('#3d5a8a'));
+  b.win(10, Y + 16, { lit }); b.win(29, Y + 16, { lit });
+  b.roof(4, Y - 5, 36, 18, R, { ins: 4, snow: o.snow, gold: T >= 3 });
+  b.r(18, Y - 13, 8, 8, PLAST[5]); b.r(19, Y - 12, 6, 6, '#20162a'); b.r(21, Y - 10, 2, 2, GOLDR[4]);
+  b.roof(16, Y - 18, 12, 6, R, { ins: 2, snow: o.snow });
+  b.r(17, Y + 11, 10, 5, GREEN[1]); b.r(18, Y + 12, 2, 1, WHITE[5]); b.r(21, Y + 12, 2, 1, WHITE[5]); b.r(24, Y + 12, 2, 1, WHITE[5]); b.r(18, Y + 14, 6, 1, WHITE[3]);
+  for (let i = 0; i < 3; i++) b.r(1 + i, Y + 31 - i * 2, 6, 2, [RED[3], BLUE[4], GOLDR[3]][i]);
+  if (T >= 1) { b.line(38, Y + 31, 40, Y + 19, WOOD[3]); b.line(44, Y + 31, 42, Y + 19, WOOD[3]); b.r(40, Y + 19, 3, 1, WOOD[3]); b.r(40, Y + 26, 3, 1, RED[3]); }
+  if (T >= 2) b.flag(9, Y + 1, '#3d8fd6');
+};
 function bldSprite(type, tier, lv, lit, snow, extra, part = '') {
   const key = `B:${type}${part}:${tier}:${lit ? 1 : 0}:${snow ? 1 : 0}:${extra}:${seasonOf()}`;
   return spr(key, () => {
@@ -1174,6 +1269,10 @@ function drawBldP(g, b, t, lit, season, lightsP, part) {
     const T4 = [[0, -5], [4, -3], [5, 0], [3, 4], [0, 5], [-4, 3], [-5, 0], [-3, -4]];
     for (let i = a % 2; i < 8; i += 2) pr(g, cx + T4[i][0], cy + T4[i][1], 1, 1, STONE[5]);
     pr(g, cx, cy, 1, 1, STONE[1]); pr(g, cx - 1, cy - 2, 1, 1, '#ffffff');
+  }
+  if (m.bees) for (let i = 0; i < 3 + tier; i++) {
+    const a = t * (2 + i * 0.4) + i * 2.1;
+    pr(g, ox + m.bees[0] + Math.cos(a) * (5 + i), oy + m.bees[1] + Math.sin(a * 1.3) * 4, 1, 1, i % 2 ? '#ffd84a' : OUTC);
   }
   if (m.sails) drawSailsP(g, ox + m.sails[0], oy + m.sails[1], m.sails[2], t, tier);
   if (m.glow) {

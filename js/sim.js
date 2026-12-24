@@ -267,6 +267,8 @@ function emitAmbient(dt) {
     const D = BUILDINGS[b.t], tier = tierOf(b.l);
     if ((b.t === 'casa' && tier >= 1) || b.t === 'centro') {
       if (Math.random() < dt * 0.9) addPart('smoke', b.x + D.w * 0.72, b.y - 0.35 - tier * 0.12);
+    } else if (b.t === 'padaria') {
+      if (Math.random() < dt * 1.1) addPart('smoke', b.x + D.w * 0.3, b.y - 0.4);
     } else if (b.t === 'ferraria') {
       if (Math.random() < dt * 1.5) addPart('smoke', b.x + D.w * 0.75, b.y - 0.6);
       if (Math.random() < dt * 2) addPart('spark', b.x + 0.6, b.y + D.h - 0.2);

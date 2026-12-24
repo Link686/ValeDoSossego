@@ -203,7 +203,8 @@ function gatherMult(res) {
   if (feastOn()) m *= 2;
   return m;
 }
-const curralRate = () => built('curral').reduce((a, b) => a + 6 * b.l, 0) * Math.max(0.5, 1 + seasonBonus('comida') * 0.5) * (1 + relicBonus('curral')); // comida por minuto
+const fishK = () => (seasonOf() === 'inverno' ? 0.5 : 1);
+const curralRate = () => (built('curral').reduce((a, b) => a + 6 * b.l, 0) + built('padaria').reduce((a, b) => a + 4 * b.l, 0) + built('lago').reduce((a, b) => a + 5 * b.l, 0) * fishK()) * Math.max(0.5, 1 + seasonBonus('comida') * 0.5) * (1 + relicBonus('curral')); // comida por minuto
 const trainCost = () => ({ comida: 50 + 12 * S.pop });
 const trainTime = () => Math.round((40 + 8 * S.pop) / (1 + 0.1 * (cLv() - 1))) * 1000;
 
@@ -264,8 +265,10 @@ function rewardText(r) {
   if (r.xp) p.push(`${fmtN(r.xp)} XP`);
   return p.join(' · ');
 }
+const honeyRate = () => built('apiario').reduce((a, b) => a + b.l, 0) * ({ primavera: 1.4, verao: 1, outono: 0.7, inverno: 0.2 }[seasonOf()] || 1); // ouro por minuto
+const schoolBonus = () => Math.min(0.6, 0.05 * maxLvType('escola'));
 function gainXP(n) {
-  S.xpf += n;
+  S.xpf += n * (1 + schoolBonus());
   const whole = Math.floor(S.xpf);
   S.xpf -= whole;
   S.xp += whole;
@@ -553,6 +556,7 @@ function applyOffline(ms) {
     gains[k] = Math.floor(n * rate * (sec + boosted));
   }
   gains.comida = (gains.comida || 0) + Math.floor((curralRate() * sec) / 60);
+  gains.ouro = (gains.ouro || 0) + Math.floor((honeyRate() * sec) / 60);
   const got = {};
   for (const k in gains) { const g = addRes(k, gains[k]); if (g > 0) got[k] = g; }
   gainXP(Object.values(got).reduce((a, v) => a + v, 0) / 30);

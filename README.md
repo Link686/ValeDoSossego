@@ -42,6 +42,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **🏺 Relíquias:** 12 itens raros achados nas expedições. Cada um dá um bônus para sempre. Complete a coleção!
 - **☀️ Missões do dia:** 3 missões novas por dia (juntar recursos, entregar pedidos, treinar, ajudar visitantes, carinho no Caramelo...). Completar as 3 dá 🎉 + ⏳ de bônus.
 - **😊 Felicidade e 👍 Satisfação:** a satisfação vem das necessidades (comida guardada, casas com espaço, poço, ferramentas, folga, lareira no inverno). A felicidade vem da alegria (beleza, festas, eventos, gatinhos, Caramelo, Coreto, clima). Juntas mudam a coleta de −15% a +15%. Com a vila bem feliz, **famílias novas se mudam** sozinhas de vez em quando.
+- **🏗️ Construções extras:** 🐝 Apiário (o mel vira ouro sozinho, muda com a estação), 🎣 Lago de Pesca (comida sozinha, metade no inverno), 🥖 Padaria (comida sozinha e mais satisfação), 🍺 Taverna (mais felicidade), ⛪ Capela (beleza e felicidade) e 📚 Escola (+5% de XP por nível, até +60%).
 - **🥣 Comida:** os aldeões comem um pouquinho (0,4 🍖 por minuto cada, 50% a mais no inverno). Se a comida acabar, ninguém morre: só ficam com fome e tristes até você repor.
 - **Visitantes surpresa:** a cada poucos minutos chega alguém. Toque nele! 🧳 Mercador (ofertas especiais), 🎻 Bardo (festa grátis), 🧙 Viajante (troca comida por ouro), 🐱 Gatinho (adote e ele passa a morar na vila), 🧚 Fada (rara, dá ampulhetas).
 - **Baús 🎁:** às vezes um aldeão acha um baú ao esgotar um recurso. Toque para abrir.
