@@ -50,6 +50,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **🍎 Frutas no pé:** macieiras, laranjeiras, coqueiros e outras árvores com fruta amadurecem com o tempo. Toque na árvore madura (aparece um 🧺) para colher. Mais devagar no inverno, mais rápido no outono.
 - **🗺️ Caça ao tesouro do dia** (a partir do nível 2): um mapa com uma pista diz onde está o tesouro enterrado. Toque no chão para cavar; o jogo diz se está quente 🔥 ou frio ❄️. Achar em até 3 buracos dá prêmio em dobro.
 - **🎣 Pescaria:** no Lago de Pesca, toque em 🎣 Pescar. Espere morder, puxe na hora certa e acerte a marquinha no verde. São 15 achados (peixes comuns a lendários, bota velha, garrafa com bilhete...), diferentes em cada estação e de noite. Com chuva e com o lago mais alto, saem mais peixes raros. Iscas voltam sozinhas.
+- **🎪 Cantinho dos jogos** (botão no canto do mapa): junta a caça ao tesouro, a pescaria e 6 minijogos: 🃏 **Jogo da memória**, 🐛 **Espanta-pragas** (toque nas pragas, não nas abelhas), 🧺 **Chuva de frutas** (pegue com o cesto, fuja das pedras), 🪨 **Pedrinhas no lago** (força e ângulo certos para quicar), 🔔 **Sinos da capela** (repita a musiquinha) e 🐑 **Pastor de ovelhas**. Cada jogo dá prêmio 3 vezes por dia, maior quanto melhor você for, e guarda seu recorde com medalhas 🥉🥈🥇.
 - **🐾 Bichinhos de estimação:** adote coelho, pato, porquinho, tartaruga, raposa, papagaio e cachorrinho (em 👥 Aldeões → 🐾 Bichinhos). Dê nome, escolha qual aldeão cada um segue e faça carinho de hora em hora. Eles deixam a vila mais feliz.
 - **🧑‍🤝‍🧑 Aldeões com personalidade:** toque num aldeão para ver o jeito, do que gosta e do que não gosta (flores, chuva, frio, música, doces...), o humor e a amizade com você. Eles fazem **pedidos 💬** (recursos, um enfeite, um peixe, uma fruta...) que dão amizade e alegria. Com amizade, dois aldeões se apaixonam: faça o **casamento 💍** (festa na vila) e depois chega **bebê 👶**, que cresce em um dia e vira aldeão.
 - **📖 Álbum de figurinhas:** peixes, frutas, bichinhos, clima, visitantes e festas. Cada página completa dá um prêmio.
@@ -101,7 +102,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v13'` em `sw.js` para `v14`, `v15`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v14'` em `sw.js` para `v15`, `v16`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 
@@ -127,6 +128,7 @@ js/vida.js            clima, frutas, tesouro, pescaria, bichinhos, aldeões, ál
 js/vidadraw.js        desenho do clima, bichinhos e enfeites de época (nos dois modos)
 js/som.js             música e sons (WebAudio, sem arquivos)
 js/vidaui.js          telas da pescaria, bichinhos, aldeões, álbum, tesouro, foto, zoom e avisos
+js/jogos.js           cantinho dos jogos e os minijogos
 js/ui.js              painéis, controles de toque/mouse e loop do jogo
 sw.js                 service worker (funciona offline)
 manifest.webmanifest  dados de instalação do app

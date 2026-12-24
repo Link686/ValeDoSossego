@@ -465,6 +465,7 @@ const DM_TEMPL = [
   { st: 'fruits', t: n => `Colher frutas ${n} vez(es) 🍎`, n: L => 2, need: () => S.blds.some(b => isFruitTree(b.t)) },
   { st: 'petLove', t: n => `Fazer carinho em ${n} bichinho(s) 🐾`, n: L => 2, need: () => S.pets.length > 0 },
   { st: 'helps', t: n => 'Atender o pedido de um aldeão 💬', n: L => 1 },
+  { st: 'games', t: n => `Jogar ${n} minijogos no 🎪 Cantinho dos jogos`, n: L => 3 },
 ];
 const dmVal = st => (st === 'love' ? S.love : S.stats[st] || 0);
 function ensureDaily() {

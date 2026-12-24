@@ -421,7 +421,7 @@ function custSection(b) {
     ${T > 0 ? `<div class="custrow"><small>Aparência</small><div class="actions">${looks}</div></div><small class="muted">Escolha um visual de nível mais baixo, se gostar mais. Os bônus continuam os do nível ${b.l}.</small>` : ''}
     <div class="actions"><button class="btn small ${b.fl ? 'go' : ''}" data-a="cust" data-k="fl" data-v="${b.id}">↔️ Virar para o outro lado</button><button class="btn small" data-a="cust" data-k="reset" data-v="${b.id}">↺ Voltar ao original</button></div></div>`;
 }
-const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen', 'openInApp', 'pastedLink', 'pesca', 'bichos', 'aldeao']);
+const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen', 'openInApp', 'pastedLink', 'pesca', 'bichos', 'aldeao', 'mg']);
 Object.assign(MODALS, VMODALS);
 
 function typeSection(b) {

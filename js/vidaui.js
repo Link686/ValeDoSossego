@@ -225,7 +225,7 @@ function configExtra() {
 }
 function vidaHUD() {
   const hb = $('#huntBtn');
-  if (hb) { hb.hidden = !W.own || !huntAvail() || noSave; }
+  if (hb) { hb.hidden = !W.own || noSave; const pz = typeof mgPrizesLeft === 'function' && S ? mgPrizesLeft() + (huntAvail() && !ensureHunt().found ? 1 : 0) : 0; hb.classList.toggle('ready', pz > 0); const sp = hb.querySelector('span'); if (sp) sp.textContent = pz ? `Jogos · ${pz}🎁` : 'Jogos'; }
   const hbar = $('#huntBar'); if (hbar) hbar.hidden = !huntOn || !W.own;
   showUndo();
 }
