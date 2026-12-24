@@ -279,8 +279,8 @@ function drawPaths(g, season) {
 // NATUREZA: árvores, arbustos e rochas
 // ======================================================
 function treeSprites(n, season, s) {
-  const pine = hash2(n.x, n.y, 21) > 0.62, fruit = hash2(n.x, n.y, 4) > 0.75, vr = Math.floor(hash2(n.x, n.y, 23) * 3);
-  const autumnB = hash2(n.x, n.y, 31) > 0.5;
+  const pine = hash2(n.sx ?? n.x, n.sy ?? n.y, 21) > 0.62, fruit = hash2(n.sx ?? n.x, n.sy ?? n.y, 4) > 0.75, vr = Math.floor(hash2(n.sx ?? n.x, n.sy ?? n.y, 23) * 3);
+  const autumnB = hash2(n.sx ?? n.x, n.sy ?? n.y, 31) > 0.5;
   const key = `T:${pine ? 'p' : 'o'}:${season}:${s}:${vr}:${fruit ? 1 : 0}:${autumnB ? 1 : 0}`;
   const trunk = spr(key + ':t', () => {
     const b = new Buf(16, 16);
@@ -329,7 +329,7 @@ function treeSprites(n, season, s) {
         const c = b.get(x, y); if (!c) continue;
         b.p(x, y, L[5]); if (b.get(x + 1, y + 1)) b.p(x + 1, y + 1, L[2]);
       }
-      if (season === 'primavera' && hash2(n.x, n.y, 4) > 0.4) for (let k = 0; k < 16; k++) {
+      if (season === 'primavera' && hash2(n.sx ?? n.x, n.sy ?? n.y, 4) > 0.4) for (let k = 0; k < 16; k++) {
         const x = cx + Math.round((hh(k, n.y, 6) - 0.5) * 20 * s), y = top0 + Math.round((hh(n.x, k, 7) - 0.6) * 16 * s);
         if (b.get(x, y)) { b.p(x, y, k % 3 ? '#ffc4dc' : '#ffffff'); }
       }
@@ -1371,10 +1371,12 @@ function drawUpgP(g, b, s, t) {
   barP(g, X + bw / 2, Y - (UPH[b.t] || 20) - 2, Math.max(16, bw * 0.7), p);
 }
 function drawGhostP(g, t) {
-  const D = BUILDINGS[ghost.t], X = ghost.x * PT, Y = ghost.y * PT, bw = D.w * PT, bh = D.h * PT;
+  const D = ghost.node ? { w: 1, h: 1 } : BUILDINGS[ghost.t], X = ghost.x * PT, Y = ghost.y * PT, bw = D.w * PT, bh = D.h * PT;
   g.fillStyle = ghost.ok ? 'rgba(120, 255, 120, .3)' : 'rgba(255, 90, 90, .38)'; g.fillRect(X, Y, bw, bh);
   const L = ghost.moveId ? (bldById(ghost.moveId)?.l || 1) : 1;
-  g.globalAlpha = 0.7; blit(g, bldSprite(ghost.t, tierOf(L), L, false, false, ''), X, Y); g.globalAlpha = 1;
+  g.globalAlpha = 0.7;
+  if (ghost.node) drawTreeP(g, { ...ghost.node, sx: ghost.node.sx ?? ghost.node.x, sy: ghost.node.sy ?? ghost.node.y, x: ghost.x, y: ghost.y }, t, seasonOf()); else blit(g, bldSprite(ghost.t, tierOf(L), L, false, false, ''), X, Y);
+  g.globalAlpha = 1;
   const c = ghost.ok ? '#3fd13f' : '#ff4d4d', ph = Math.floor(t * 6) & 3;
   for (let i = 0; i < bw; i++) if (((i + ph) & 3) < 2) { pr(g, X + i, Y, 1, 1, c); pr(g, X + i, Y + bh - 1, 1, 1, c); }
   for (let j = 0; j < bh; j++) if (((j + ph) & 3) < 2) { pr(g, X, Y + j, 1, 1, c); pr(g, X + bw - 1, Y + j, 1, 1, c); }

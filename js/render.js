@@ -353,8 +353,8 @@ function drawNode(ctx, n, t, season) {
       ctx.fillStyle = '#6fb85c'; ctx.beginPath(); ctx.arc(px + 6, py + 2, 2.5, 0, 7); ctx.fill();
       return;
     }
-    const s = (0.75 + 0.25 * f) * (0.9 + hash2(n.x, n.y, 25) * 0.25), sway = Math.sin(t * 1.4 + n.x * 0.7 + n.y) * 1.4, pine = hash2(n.x, n.y, 21) > 0.62;
-    const jx = (hash2(n.x, n.y, 26) - 0.5) * 6;
+    const s = (0.75 + 0.25 * f) * (0.9 + hash2(n.sx ?? n.x, n.sy ?? n.y, 25) * 0.25), sway = Math.sin(t * 1.4 + n.x * 0.7 + n.y) * 1.4, pine = hash2(n.sx ?? n.x, n.sy ?? n.y, 21) > 0.62;
+    const jx = (hash2(n.sx ?? n.x, n.sy ?? n.y, 26) - 0.5) * 6;
     const X = px + jx;
     shadow(ctx, X + 4, py + 9, 15 * s, 5.5 * s, 0.25);
     // tronco com luz de um lado
@@ -387,10 +387,10 @@ function drawNode(ctx, n, t, season) {
       };
       br(X, py - 3, Math.PI / 2 + sway * 0.02, 12 * s, 0);
     } else {
-      const TC = season === 'outono' ? (hash2(n.x, n.y, 31) > 0.5 ? ['#7a3618', '#c4692c', '#d98236', '#f2b056'] : ['#6e4e14', '#b8862a', '#cf9e36', '#ecc860'])
+      const TC = season === 'outono' ? (hash2(n.sx ?? n.x, n.sy ?? n.y, 31) > 0.5 ? ['#7a3618', '#c4692c', '#d98236', '#f2b056'] : ['#6e4e14', '#b8862a', '#cf9e36', '#ecc860'])
         : season === 'primavera' ? ['#24603a', '#46a046', '#5cb652', '#90d470'] : ['#1f5a32', '#3e8a3a', '#4f9e44', '#7cc25a'];
       const B = [[0, -10, 13], [-8, -6, 9], [8, -7, 9], [-5, -16, 8], [5, -16, 8], [0, -4, 10]];
-      if (hash2(n.x, n.y, 27) > 0.5) B.push([-11, -10, 6]); else B.push([11, -11, 6]);
+      if (hash2(n.sx ?? n.x, n.sy ?? n.y, 27) > 0.5) B.push([-11, -10, 6]); else B.push([11, -11, 6]);
       ctx.fillStyle = '#163a22';
       ctx.beginPath(); for (const [dx, dy, r] of B) { ctx.moveTo(X + dx * s + sway + r * s + 1.6, py + dy * s); ctx.arc(X + dx * s + sway, py + dy * s, r * s + 1.6, 0, 7); } ctx.fill();
       ctx.fillStyle = TC[1];
@@ -401,8 +401,8 @@ function drawNode(ctx, n, t, season) {
       ctx.beginPath(); for (const [dx, dy, r] of B) { const cx = X + dx * s + sway - r * s * 0.4, cy = py + dy * s - r * s * 0.45; ctx.moveTo(cx + r * s * 0.32, cy); ctx.arc(cx, cy, r * s * 0.32, 0, 7); } ctx.fill();
       ctx.fillStyle = hexA(TC[0], 0.35);
       ctx.beginPath(); ctx.ellipse(X + sway, py - 2 * s, 12 * s, 4 * s, 0, 0, Math.PI); ctx.fill();
-      if (season === 'primavera' && hash2(n.x, n.y, 4) > 0.4) for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? '#ffc4dc' : '#fff0f6'; ctx.beginPath(); ctx.arc(X + (hash2(n.x + i, n.y, 41) - 0.5) * 24 * s + sway, py - 10 * s + (hash2(n.x, n.y + i, 43) - 0.6) * 18 * s, 1.9, 0, 7); ctx.fill(); }
-      if (hash2(n.x, n.y, 4) > 0.75 && season !== 'primavera') for (let i = 0; i < 4; i++) {
+      if (season === 'primavera' && hash2(n.sx ?? n.x, n.sy ?? n.y, 4) > 0.4) for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? '#ffc4dc' : '#fff0f6'; ctx.beginPath(); ctx.arc(X + (hash2(n.x + i, n.y, 41) - 0.5) * 24 * s + sway, py - 10 * s + (hash2(n.sx ?? n.x, (n.sy ?? n.y) + i, 43) - 0.6) * 18 * s, 1.9, 0, 7); ctx.fill(); }
+      if (hash2(n.sx ?? n.x, n.sy ?? n.y, 4) > 0.75 && season !== 'primavera') for (let i = 0; i < 4; i++) {
         const ax = X + (hash2(i, n.x, 8) - 0.5) * 20 * s + sway, ay = py - 8 * s + (hash2(n.y, i, 9) - 0.5) * 12 * s;
         ctx.fillStyle = '#c8302e'; ctx.beginPath(); ctx.arc(ax, ay, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = '#ff8a70'; ctx.fillRect(ax - 1.2, ay - 1.2, 1, 1);
       }
@@ -414,7 +414,7 @@ function drawNode(ctx, n, t, season) {
     ctx.fillStyle = '#5db152'; ctx.beginPath(); ctx.arc(px - 2, py - 6, 4, 0, 7); ctx.fill();
     const berries = Math.ceil(f * 7);
     for (let i = 0; i < berries; i++) {
-      const bx = px + (hash2(n.x * 7 + i, n.y, 2) - 0.5) * 18, by = py + (hash2(n.x, n.y * 7 + i, 3) - 0.5) * 12 - 2;
+      const bx = px + (hash2(n.x * 7 + i, n.y, 2) - 0.5) * 18, by = py + (hash2(n.sx ?? n.x, (n.sy ?? n.y) * 7 + i, 3) - 0.5) * 12 - 2;
       ctx.fillStyle = i % 3 === 0 ? '#7b3fb5' : '#e0384f';
       ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, 7); ctx.fill();
     }
@@ -436,7 +436,7 @@ function drawNode(ctx, n, t, season) {
     if (n.t !== 'pedra') {
       const col = n.t === 'ferro' ? '#d07a44' : '#ffd84a';
       for (let i = 0; i < 6; i++) {
-        const sx = px + (hash2(n.x + i, n.y, 8) - 0.5) * 20 * s, sy = py + (hash2(n.x, n.y + i, 9) - 0.6) * 14 * s;
+        const sx = px + (hash2(n.x + i, n.y, 8) - 0.5) * 20 * s, sy = py + (hash2(n.sx ?? n.x, (n.sy ?? n.y) + i, 9) - 0.6) * 14 * s;
         ctx.globalAlpha = n.t === 'ouro' ? 0.6 + 0.4 * Math.sin(t * 3 + i * 1.7) : 1;
         ctx.fillStyle = col; ctx.fillRect(sx, sy, 2.5, 2.5);
       }
@@ -1265,6 +1265,13 @@ function progressBar(ctx, cx, y, w, p) {
 }
 
 function drawGhost(ctx, t) {
+  if (ghost.node) {
+    const px = ghost.x * TS, py = ghost.y * TS;
+    ctx.fillStyle = ghost.ok ? 'rgba(120, 255, 120, .35)' : 'rgba(255, 90, 90, .4)'; ctx.fillRect(px, py, TS, TS);
+    ctx.globalAlpha = 0.75; drawNode(ctx, { ...ghost.node, sx: ghost.node.sx ?? ghost.node.x, sy: ghost.node.sy ?? ghost.node.y, x: ghost.x, y: ghost.y }, t, seasonOf()); ctx.globalAlpha = 1;
+    ctx.strokeStyle = ghost.ok ? '#3fd13f' : '#ff4d4d'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]); ctx.strokeRect(px, py, TS, TS); ctx.setLineDash([]);
+    return;
+  }
   const D = BUILDINGS[ghost.t], px = ghost.x * TS, py = ghost.y * TS, pw = D.w * TS, ph = D.h * TS;
   ctx.fillStyle = ghost.ok ? 'rgba(120, 255, 120, .35)' : 'rgba(255, 90, 90, .4)';
   ctx.fillRect(px, py, pw, ph);

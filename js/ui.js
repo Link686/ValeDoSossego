@@ -165,7 +165,7 @@ const MODALS = {
         : `Se recuperando... ${timer(n.r - D.regrow * 1000, n.r)}`}</div>
       ${inside ? `<div class="card jobrow"><span class="be">${JOBS[D.res].e}</span><div class="grow1"><b>${JOBS[D.res].n}</b><br><small>${S.jobs[D.res]} trabalhando · ~${fmtN(perHour(D.res) * S.jobs[D.res])}/hora</small></div>
         <button class="btn small" data-a="job" data-k="${D.res}" data-v="-1">−</button><button class="btn small go" data-a="job" data-k="${D.res}" data-v="1">+</button></div>
-        <p class="center"><small>Aldeões livres: ${idleCount()}</small></p>`
+        <p class="center"><small>Aldeões livres: ${idleCount()}</small></p>${n.t === 'arvore' ? `<div class="actions center"><button class="btn" data-a="moveNode" data-v="${i}">✋ Mover árvore</button></div>` : ''}`
         : `<div class="card muted">🗺️ Fica fora das suas terras. Expanda para usar.</div>`}`;
   },
   aldeoes() {
@@ -470,9 +470,18 @@ function startPlacing(t, moveId) {
   $('#placebar').hidden = false; $('#bottom').hidden = true;
   $('#placeName').textContent = `${D.e} ${D.n}`;
 }
+const ghostDim = () => (ghost.node ? { w: 1, h: 1 } : BUILDINGS[ghost.t]);
+function startMoveNode(i) {
+  const n = S.nodes[i]; if (!n) return;
+  modal = null; $('#modal').classList.remove('open'); selected = null;
+  ghost = { t: n.t, node: n, x: n.x, y: n.y };
+  updGhost();
+  $('#placebar').hidden = false; $('#bottom').hidden = true;
+  $('#placeName').textContent = `🌳 ${NODES[n.t].n}`;
+}
 function updGhost() {
   if (!ghost) return;
-  const why = placeBlock(ghost.t, ghost.x, ghost.y, ghost.moveId);
+  const why = ghost.node ? nodeMoveBlock(ghost.node, ghost.x, ghost.y) : placeBlock(ghost.t, ghost.x, ghost.y, ghost.moveId);
   ghost.ok = !why;
   $('#placeHint').textContent = why || 'Arraste ou toque no mapa para posicionar';
   $('#placeOk').disabled = !!why;
@@ -488,11 +497,12 @@ const ACTIONS = {
   place: v => startPlacing(v),
   placeOk: () => {
     if (!ghost) return;
-    const ok = ghost.moveId ? moveBld(bldById(ghost.moveId), ghost.x, ghost.y) : buildAt(ghost.t, ghost.x, ghost.y);
+    const ok = ghost.node ? moveNode(ghost.node, ghost.x, ghost.y) : ghost.moveId ? moveBld(bldById(ghost.moveId), ghost.x, ghost.y) : buildAt(ghost.t, ghost.x, ghost.y);
     if (ok) { assignBuilders(); endPlacing(); }
   },
   placeCancel: endPlacing,
   move: v => startPlacing(bldById(+v).t, +v),
+  moveNode: v => startMoveNode(+v),
   upgrade: v => { upgrade(bldById(+v)); assignBuilders(); },
   amp: (v, el) => useAmp(el.dataset.k, v),
   train: trainVillager,
@@ -722,8 +732,8 @@ cv.addEventListener('pointerdown', e => {
   if (ptrs.size === 1) {
     let onGhost = false;
     if (ghost) {
-      const w = screenToWorld(p.x, p.y), D = BUILDINGS[ghost.t];
-      onGhost = w.x >= ghost.x * TS && w.x <= (ghost.x + D.w) * TS && w.y >= ghost.y * TS && w.y <= (ghost.y + D.h) * TS;
+      const w = screenToWorld(p.x, p.y), D = ghostDim();
+      onGhost = w.x >= ghost.x * TS && w.x <= (ghost.x + D.w) * TS && w.y >= (ghost.y - (ghost.node ? 1.2 : 0)) * TS && w.y <= (ghost.y + D.h) * TS; // árvore: dá para pegar pela copa
     }
     drag = { sx: p.x, sy: p.y, cx: cam.x, cy: cam.y, moved: false, ghost: onGhost, tol: e.pointerType === 'mouse' ? 6 : 14 };
   } else if (ptrs.size === 2) {
@@ -748,7 +758,7 @@ cv.addEventListener('pointermove', e => {
     if (Math.hypot(dx, dy) > drag.tol) drag.moved = true;
     if (!drag.moved) return;
     if (drag.ghost && ghost) {
-      const w = screenToWorld(p.x, p.y), D = BUILDINGS[ghost.t];
+      const w = screenToWorld(p.x, p.y), D = ghostDim();
       const nx = Math.floor(w.x / TS - D.w / 2 + 0.5), ny = Math.floor(w.y / TS - D.h / 2 + 0.5);
       if (nx !== ghost.x || ny !== ghost.y) { ghost.x = nx; ghost.y = ny; updGhost(); }
     } else { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; clampCam(); }
@@ -786,7 +796,7 @@ function onTap(sx, sy) {
   if (!S) return;
   const w = screenToWorld(sx, sy);
   if (ghost) {
-    const D = BUILDINGS[ghost.t];
+    const D = ghostDim();
     ghost.x = Math.floor(w.x / TS - D.w / 2 + 0.5); ghost.y = Math.floor(w.y / TS - D.h / 2 + 0.5);
     updGhost(); return;
   }

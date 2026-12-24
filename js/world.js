@@ -347,6 +347,23 @@ function upgrade(b) {
   b.up = { s: now(), e: now() + bldTime(b.t, b.l + 1), xp };
   toast(`👷 Melhorando ${BUILDINGS[b.t].n}`);
 }
+// árvores também podem mudar de lugar (dentro das suas terras)
+function nodeMoveBlock(n, x, y) {
+  if (!inTerritory(x, y, 1, 1)) return 'Fora das suas terras';
+  if (x === n.x && y === n.y) return null;
+  const v = occGrid()[y * MAP + x];
+  if (v === -1) return 'Já tem uma árvore ou pedra aqui';
+  if (v) return 'Tem construção no caminho';
+  return null;
+}
+function moveNode(n, x, y) {
+  const why = nodeMoveBlock(n, x, y);
+  if (why) { toast(why, 'bad'); return false; }
+  if (n.sx == null) { n.sx = n.x; n.sy = n.y; } // a árvore guarda o jeitinho de onde nasceu
+  n.x = x; n.y = y; touchWorld();
+  toast('🌳 Árvore replantada ✅');
+  return true;
+}
 function moveBld(b, x, y) {
   const why = placeBlock(b.t, x, y, b.id);
   if (why) { toast(why, 'bad'); return false; }

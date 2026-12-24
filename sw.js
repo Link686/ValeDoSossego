@@ -1,5 +1,5 @@
 // Service worker: deixa o jogo abrir offline. Aumente a versão a cada publicação.
-const CACHE = 'sossego-v9';
+const CACHE = 'sossego-v10';
 const FILES = ['./', 'index.html', 'style.css', 'js/data.js', 'js/world.js', 'js/sim.js', 'js/extras.js', 'js/render.js', 'js/pixel.js', 'js/ui.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
