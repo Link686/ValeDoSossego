@@ -45,6 +45,21 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **🌳 Mover árvores:** toque numa árvore dentro das suas terras e em **✋ Mover árvore**. Ela é replantada onde você quiser, sem custo, e continua com o mesmo jeitinho.
 - **🌸 Decoração:** em Construir → **Decoração** há mais de 50 enfeites: árvores de vários tipos e cores (com frutas, com flores, palmeiras, pinheiros, salgueiro, ipês), canteiros de flores, bancos, postes, fonte, laguinho de patos, cercas e caminhos que se emendam sozinhos, bandeirinhas e muito mais. Ficam prontos na hora, dá para colocar vários seguidos, mover, virar ou guardar (volta metade do custo).
 - **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
+- **🌦️ Clima:** sol, nublado, garoa, chuva, neblina, vento e neve (no inverno), mudando a cada 25 minutos. O clima é igual para o casal e mexe no jogo: chuva rende mais comida, vento ajuda a lenha, neblina esconde mais baús. Depois da chuva pode sair **arco-íris 🌈**. Toque no clima no topo para ver a previsão.
+- **🌠 Estrelas cadentes:** à noite passam estrelas. Toque nelas para fazer um pedido e ganhar um presente (até 5 por noite). Em datas especiais e no Ano Novo tem **🎆 fogos**.
+- **🍎 Frutas no pé:** macieiras, laranjeiras, coqueiros e outras árvores com fruta amadurecem com o tempo. Toque na árvore madura (aparece um 🧺) para colher. Mais devagar no inverno, mais rápido no outono.
+- **🗺️ Caça ao tesouro do dia** (a partir do nível 2): um mapa com uma pista diz onde está o tesouro enterrado. Toque no chão para cavar; o jogo diz se está quente 🔥 ou frio ❄️. Achar em até 3 buracos dá prêmio em dobro.
+- **🎣 Pescaria:** no Lago de Pesca, toque em 🎣 Pescar. Espere morder, puxe na hora certa e acerte a marquinha no verde. São 15 achados (peixes comuns a lendários, bota velha, garrafa com bilhete...), diferentes em cada estação e de noite. Com chuva e com o lago mais alto, saem mais peixes raros. Iscas voltam sozinhas.
+- **🐾 Bichinhos de estimação:** adote coelho, pato, porquinho, tartaruga, raposa, papagaio e cachorrinho (em 👥 Aldeões → 🐾 Bichinhos). Dê nome, escolha qual aldeão cada um segue e faça carinho de hora em hora. Eles deixam a vila mais feliz.
+- **🧑‍🤝‍🧑 Aldeões com personalidade:** toque num aldeão para ver o jeito, do que gosta e do que não gosta (flores, chuva, frio, música, doces...), o humor e a amizade com você. Eles fazem **pedidos 💬** (recursos, um enfeite, um peixe, uma fruta...) que dão amizade e alegria. Com amizade, dois aldeões se apaixonam: faça o **casamento 💍** (festa na vila) e depois chega **bebê 👶**, que cresce em um dia e vira aldeão.
+- **📖 Álbum de figurinhas:** peixes, frutas, bichinhos, clima, visitantes e festas. Cada página completa dá um prêmio.
+- **🎁 Enfeites de época:** árvore de Natal, presentes, trenó, fogueira e balão juninos, coração e balões do amor, iglu no inverno, casinha de passarinho na primavera, folhas e abóbora no outono, guarda-sol no verão. Só aparecem para colocar na época certa, mas ficam na vila para sempre.
+- **💌 Recadinhos e datas especiais:** em 💑 Casal escreva um recadinho. Quando seu par abrir o link da sua vila, ele aparece na tela dele(a). Guarde também as datas de vocês (primeiro encontro, casamento...): no dia tem festa, fogos à noite e presente.
+- **📷 Foto da vila:** o botão 📷 no topo tira uma foto bonita (sem as plaquinhas), com moldura, nome da vila e data, pronta para mandar.
+- **↶ Desfazer:** errou? Logo depois de colocar, guardar, mover ou personalizar algo aparece o botão Desfazer por 30 segundos.
+- **🔍 Zoom:** botões ＋/－ no canto e toque duplo no chão para aproximar.
+- **🔊 Sons e música:** música calminha que muda à noite e no inverno, passarinhos de dia, grilos à noite, chuva e vento conforme o clima, e efeitos nos toques. Tudo feito pelo próprio jogo, sem arquivos de som. Ajuste o volume em ⚙️ Opções.
+- **🔔 Avisos:** em ⚙️ Opções ligue os avisos para saber quando obras, pesquisas, expedições e frutas ficarem prontas. Funciona enquanto o app continua aberto em segundo plano; com o app fechado de vez, o aparelho não avisa.
 - **📱 iPhone, links e saves:** no iPhone os links sempre abrem no Safari, que guarda um jogo separado do app da tela inicial. Por isso o Safari mostra um aviso com **Copiar link**, e no app é só tocar em **👥 Amigos → 📋 Colar link**. Para levar a vila de um lugar para o outro: ⚙️ Opções → **Copiar backup** e, no outro, **Colar e restaurar** (também dá direto na tela de início).
 - **🏗️ Construções extras:** 🐝 Apiário (o mel vira ouro sozinho, muda com a estação), 🎣 Lago de Pesca (comida sozinha, metade no inverno), 🥖 Padaria (comida sozinha e mais satisfação), 🍺 Taverna (mais felicidade), ⛪ Capela (beleza e felicidade) e 📚 Escola (+5% de XP por nível, até +60%).
 - **🥣 Comida:** os aldeões comem um pouquinho (0,4 🍖 por minuto cada, 50% a mais no inverno). Se a comida acabar, ninguém morre: só ficam com fome e tristes até você repor.
@@ -86,7 +101,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v12'` em `sw.js` para `v13`, `v14`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v13'` em `sw.js` para `v14`, `v15`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 
@@ -107,6 +122,11 @@ js/extras.js          visitantes, baús, estações, eventos, missões, humor, e
 tools/bot.js          robô de calibragem da dificuldade (não vai para o jogo)
 js/render.js          desenho do mapa no canvas (modo detalhado)
 js/pixel.js           desenho do mapa no modo pixel art
+js/deco.js            decorações e personalização das construções
+js/vida.js            clima, frutas, tesouro, pescaria, bichinhos, aldeões, álbum, enfeites de época, recadinhos, desfazer
+js/vidadraw.js        desenho do clima, bichinhos e enfeites de época (nos dois modos)
+js/som.js             música e sons (WebAudio, sem arquivos)
+js/vidaui.js          telas da pescaria, bichinhos, aldeões, álbum, tesouro, foto, zoom e avisos
 js/ui.js              painéis, controles de toque/mouse e loop do jogo
 sw.js                 service worker (funciona offline)
 manifest.webmanifest  dados de instalação do app
@@ -133,6 +153,4 @@ Os números ficam em `js/data.js` e no começo de `js/world.js` (`needXP`, `bldC
 
 ## Ideias para depois
 - Vila de amigos **ao vivo** (sem precisar mandar link de novo) usando o Firebase gratuito (plano Spark).
-- Notificações quando as coisas ficarem prontas.
-- Mais decorações (cercas, caminhos, bancos) para enfeitar à vontade.
 - Caminhos/estradas entre construções e desvio de obstáculos para os aldeões.

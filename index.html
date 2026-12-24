@@ -24,9 +24,13 @@
         <button id="dailyBtn" class="floatbtn" data-a="daily" hidden>🎁<span>Presente</span></button>
         <button id="eventBtn" class="floatbtn ev" data-a="eventGift" hidden></button>
         <button id="expBtn" class="floatbtn exp" data-a="open" data-v="expedicao" hidden></button>
+        <button id="huntBtn" class="floatbtn hunt" data-a="open" data-v="tesouro" hidden>🗺️<span>Tesouro do dia</span></button>
         <button id="questCard" data-a="open" data-v="missoes" hidden></button>
       </div>
       <div id="visitbar" class="card"></div>
+      <div id="zoombar"><button data-a="zoom" data-v="in" title="Aproximar">＋</button><button data-a="zoom" data-v="out" title="Afastar">－</button></div>
+      <button id="undoBtn" data-a="undo" hidden>↶ Desfazer</button>
+      <div id="huntBar" class="card" hidden><span>🗺️ <b>Caçando tesouro:</b> toque no chão para cavar</span><button class="btn small" data-a="huntStop">✖</button></div>
       <div id="placebar" class="card" hidden>
         <div class="grow1"><b id="placeName"></b><br><small id="placeHint"></small></div>
         <button class="btn" data-a="placeCancel">✖</button>
@@ -52,6 +56,10 @@
   <script src="js/render.js"></script>
   <script src="js/pixel.js"></script>
   <script src="js/deco.js"></script>
+  <script src="js/vida.js"></script>
+  <script src="js/vidadraw.js"></script>
+  <script src="js/som.js"></script>
+  <script src="js/vidaui.js"></script>
   <script src="js/ui.js"></script>
 </body>
 </html>

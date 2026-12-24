@@ -58,12 +58,13 @@ function drawWorld(ctx, cw, ch, t, dpr) {
     const flat = b.l > 0 && (b.t === 'curral' || b.t === 'fazenda' || b.t === 'jardim');
     if (inView(b.x, b.y, 4)) items.push({ y: flat ? b.y + 0.2 : b.y + D.h, f: () => drawBld(ctx, b, t) });
   }
-  for (const v of W.vill) if (!v.away && inView(v.x, v.y)) items.push({ y: v.y, f: () => drawVillager(ctx, v, t) });
+  for (const v of W.vill) if (!v.away && inView(v.x, v.y)) items.push({ y: v.y, f: () => drawVillHD(ctx, v, t) });
   for (const id in W.animals) for (const a of W.animals[id]) items.push({ y: a.y, f: () => drawAnimal(ctx, a, t) });
   if (W.dog) items.push({ y: W.dog.y, f: () => drawDog(ctx, W.dog, t) });
   for (const v of W.visitors) items.push({ y: v.y, f: () => drawVisitor(ctx, v, t) });
   for (const k of W.cats) if (inView(k.x, k.y)) items.push({ y: k.y, f: () => drawCat(ctx, k, t) });
   if (W.own && S) for (const ch of S.chests) items.push({ y: ch.y, f: () => drawChest(ctx, ch, t) });
+  vidaItemsHD(items, ctx, t, inView);
   if (ev === 'natal') items.push({ y: c.y + 4.6, f: () => drawXmasTree(ctx, c.x + 4.3, c.y + 4.6, t) });
   if (ev === 'junina') items.push({ y: c.y + 4.4, f: () => drawBonfire(ctx, c.x + 1.5, c.y + 4.4, t) });
   items.sort((a, b) => a.y - b.y);
@@ -127,6 +128,7 @@ function drawWorld(ctx, cw, ch, t, dpr) {
     }
     ctx.globalCompositeOperation = 'source-over';
   }
+  vidaSkyHD(ctx, cw, ch, t, dpr);
 }
 
 // ---------- caminhos: da porta de cada construção até a praça ----------
@@ -459,7 +461,7 @@ function drawBld(ctx, b, t) {
   if (b.fl) { ctx.restore(); for (let i = nl; i < lights.length; i++) lights[i] = { ...lights[i], x: 2 * px + pw - lights[i].x }; }
   CUST_R = CUST_W = null;
   if (b.up) drawUpgradeOverlay(ctx, b, t);
-  if (W.own && cam.z >= 0.6 && b.t !== 'jardim' && !isDeco(b.t)) {
+  if (W.own && cam.z >= 0.6 && b.t !== 'jardim' && !isDeco(b.t) && !photoMode) {
     const bx = px + pw - 8, by = py - (b.t === 'torre' ? ph * 0.95 : b.t === 'capela' ? ph * 0.9 : b.t === 'moinho' ? ph * 0.3 : ph * 0.14);
     uiLayer(ctx, ctx => {
       ctx.font = `bold 8px ${uiFont()}`;
@@ -1408,6 +1410,7 @@ function hitTest(wx, wy, pad = 0) {
   if (W.own && S) S.chests.forEach((c, i) => test(c.x - 0.5, c.y - 0.75, c.x + 0.5, c.y + 0.25, c.y + 0.03, { kind: 'chest', ref: i }));
   for (const k of W.cats) test(k.x - 0.45, k.y - 0.6, k.x + 0.45, k.y + 0.2, k.y + 0.02, { kind: 'cat', ref: k });
   if (W.dog) test(W.dog.x - 0.5, W.dog.y - 0.75, W.dog.x + 0.5, W.dog.y + 0.2, W.dog.y + 0.02, { kind: 'dog' });
+  for (const e of W.pets || []) { const fly = PET_KINDS[e.p.k].fly && e.moving ? 0.6 : 0; test(e.x - 0.45, e.y - 0.7 - fly, e.x + 0.45, e.y + 0.2, e.y + 0.02, { kind: 'pet', ref: e }); }
   if (!best && !pad) return hitTest(wx, wy, 0.3); // errou por pouco? aceita o mais perto da borda
   return best;
 }

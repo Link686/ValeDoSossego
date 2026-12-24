@@ -1296,7 +1296,7 @@ function drawBldP(g, b, t, lit, season, lightsP, part) {
   if (lit) for (const [lx, ly, r] of m.lights) lightsP.push([ox + lx, oy + ly, r]);
   if (b.up) drawUpgP(g, b, s, t);
   if (isDeco(b.t)) decoAnimP(g, b, s, ox, oy, t);
-  if (W.own && cam.z >= 0.6 && b.t !== 'jardim' && !isDeco(b.t)) {
+  if (W.own && cam.z >= 0.6 && b.t !== 'jardim' && !isDeco(b.t) && !photoMode) {
     const bx = (X + bw - 4) * PA, by = (Y - (UPH[b.t] || 20) + 10) * PA;
     uiLayer(null, ctx => {
       ctx.font = `bold 8px ${uiFont()}`;
@@ -1431,7 +1431,7 @@ function drawPixelWorld(g, ox, oy, w, h, t) {
     items.push({ y: flat ? b.y + 0.2 : b.y + D.h, f: () => drawBldP(g, b, t, lit, season, lightsP) });
     if (b.l > 0 && (b.t === 'fazenda' || b.t === 'curral')) items.push({ y: b.y + D.h + 0.05, f: () => drawBldP(g, b, t, lit, season, lightsP, true) });
   }
-  for (const v of W.vill) if (!v.away && inView(v.x, v.y)) items.push({ y: v.y, f: () => drawVillagerP(g, v, t) });
+  for (const v of W.vill) if (!v.away && inView(v.x, v.y)) items.push({ y: v.y, f: () => drawVillPx(g, v, t) });
   for (const id in W.animals) for (const a of W.animals[id]) items.push({ y: a.y, f: () => blit(g, animalSprite(a.kind, a.moving ? Math.floor(a.phase / Math.PI) & 1 : 0, a.dir < 0 ? -1 : 1), Math.round(a.x * PT), Math.round(a.y * PT)) });
   if (W.dog) items.push({ y: W.dog.y, f: () => {
     const d = W.dog, X = Math.round(d.x * PT), Y = Math.round(d.y * PT);
@@ -1451,6 +1451,7 @@ function drawPixelWorld(g, ox, oy, w, h, t) {
     if (k.nap) { const zy = Y - 10 - (Math.floor(t * 2) & 1); pr(g, X + 5, zy, 3, 1, '#9ab0e8'); pr(g, X + 6, zy + 1, 1, 1, '#9ab0e8'); pr(g, X + 5, zy + 2, 3, 1, '#9ab0e8'); }
   } });
   if (W.own && S) for (const ch of S.chests) items.push({ y: ch.y, f: () => drawChestP(g, ch, t) });
+  vidaItemsP(items, g, t, inView, lightsP);
   if (ev === 'natal') items.push({ y: c.y + 4.6, f: () => drawXmasP(g, c.x + 4.3, c.y + 4.6, t, lightsP) });
   if (ev === 'junina') items.push({ y: c.y + 4.4, f: () => drawBonfireP(g, c.x + 1.5, c.y + 4.4, t, lightsP) });
   items.sort((a, b) => a.y - b.y);
@@ -1495,6 +1496,7 @@ function drawPixelWorld(g, ox, oy, w, h, t) {
     }
     g.globalCompositeOperation = 'source-over';
   }
+  vidaSkyP(g, ox, oy, w, h, t);
 }
 
 // ======================================================

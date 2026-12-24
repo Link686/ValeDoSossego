@@ -39,6 +39,7 @@ function eventToday() {
     const [ad, am] = S.anniv.split('/').map(Number);
     if (ad === day && am === m) return 'aniversario';
   }
+  const sp = specialEvent(); if (sp) return sp;
   if (m === 6 && day === 12) return 'namorados';
   if ((m === 12 && day >= 15) || (m === 1 && day <= 6)) return 'natal';
   if (m === 6 || (m === 7 && day <= 15)) return 'junina';
@@ -61,7 +62,7 @@ function claimEventGift() {
 // BAÚS DE TESOURO
 // ======================================================
 function maybeChest(n) {
-  if (!W.own || S.chests.length >= 3 || Math.random() > 0.1) return;
+  if (!W.own || S.chests.length >= 3 || Math.random() > (weatherNow().k === 'neblina' ? 0.2 : 0.1)) return;
   S.chests.push({ x: n.x + 0.5, y: n.y + 1.15, t: now() });
   toast('🎁 Um aldeão encontrou um baú escondido!', 'good');
 }
@@ -146,6 +147,7 @@ function visitorAct(id, what) {
   if (!v || v.done) return;
   const V = VISITORS[v.kind];
   S.stats.visitors = (S.stats.visitors || 0) + 1;
+  albumAdd2('v', v.kind);
   if (v.kind === 'mercador') {
     const o = v.offers[+what];
     if (!o || o.used) return;
@@ -202,7 +204,7 @@ function emitSeason(dt) {
   if (typeof cam === 'undefined' || typeof cw === 'undefined') return;
   const se = seasonOf(), ev = eventToday();
   const kind = se === 'inverno' ? 'snow' : se === 'outono' ? 'fall' : se === 'primavera' ? 'petal' : null;
-  const rate = se === 'inverno' ? 7 : 3;
+  const rate = (se === 'inverno' ? 7 : 3) * (weatherNow().k === 'neve' ? 4 : 1);
   if (kind && Math.random() < dt * rate) {
     const vx = (cam.x + (Math.random() - 0.5) * cw / cam.z) / TS, vy = (cam.y - ch / 2 / cam.z) / TS + Math.random() * ch / cam.z / TS * 0.6;
     addPart(kind, vx, vy);
@@ -401,6 +403,7 @@ function moodInfo() {
   if (relicBonus('sat')) sat.push({ e: '🧶', n: 'Relíquias aconchegantes', v: relicBonus('sat') });
   if (relicBonus('fel')) fel.push({ e: '🔔', n: 'Relíquias alegres', v: relicBonus('fel') });
   if (S.exp) fel.push({ e: '🧭', n: 'Saudade de quem está na expedição', v: -3 });
+  vidaMood(sat, fel);
   const satV = clamp(50 + sat.reduce((a, f) => a + f.v, 0), 0, 100);
   if (satV < 30) fel.push({ e: '😟', n: 'Necessidades faltando', v: -15 });
   const felV = clamp(40 + fel.reduce((a, f) => a + f.v, 0), 0, 100);
@@ -458,12 +461,16 @@ const DM_TEMPL = [
   { st: 'pets', t: n => 'Fazer carinho no Caramelo 🐕', n: L => 1 },
   { st: 'visitors', t: n => 'Ajudar um visitante 🧳', n: L => 1 },
   { st: 'love', t: n => `Doar ${fmtN(n)} pontos de amor 💕`, n: L => 200 + L * 40, partner: true },
+  { st: 'fish', t: n => `Pescar ${n} peixe(s) no lago 🎣`, n: L => 3, need: () => built('lago').length > 0 },
+  { st: 'fruits', t: n => `Colher frutas ${n} vez(es) 🍎`, n: L => 2, need: () => S.blds.some(b => isFruitTree(b.t)) },
+  { st: 'petLove', t: n => `Fazer carinho em ${n} bichinho(s) 🐾`, n: L => 2, need: () => S.pets.length > 0 },
+  { st: 'helps', t: n => 'Atender o pedido de um aldeão 💬', n: L => 1 },
 ];
 const dmVal = st => (st === 'love' ? S.love : S.stats[st] || 0);
 function ensureDaily() {
   const d = dayStr();
   if (S.dm && S.dm.day === d) return S.dm;
-  const R = mulberry32((S.seed ^ hashStr(d)) >>> 0), pool = DM_TEMPL.filter(x => (!x.lv || S.level >= x.lv) && (!x.partner || S.partner));
+  const R = mulberry32((S.seed ^ hashStr(d)) >>> 0), pool = DM_TEMPL.filter(x => (!x.lv || S.level >= x.lv) && (!x.partner || S.partner) && (!x.need || x.need()));
   const list = [];
   while (list.length < 3 && pool.length) {
     const T = pool.splice(Math.floor(R() * pool.length), 1)[0], n = T.n(S.level);

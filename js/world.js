@@ -123,6 +123,7 @@ function newState(name = 'Fazendeiro(a)', farm = 'Vale do Sossego', avatar = '�
     love: 0, loveClaimed: 0, partner: null, gotGifts: [], anniv: '', evGift: '',
     dm: null, eatAcc: 0, hungryUntil: 0, nextMigrant: 0,
     exp: null, relics: [], wk: null, trophies: 0, medals: [0, 0, 0], shop: null,
+    pets: [], vp: [], album: {}, albumGot: {}, dates: [], note: null, noteSeen: {}, hunt: null, fish: null, vreq: null, wed: null, stars: null, joyUntil: 0,
   };
 }
 function migrate(s) {
@@ -134,7 +135,9 @@ function migrate(s) {
     if (!s[k] || typeof s[k] !== 'object') s[k] = d[k];
     for (const j in d[k]) if (s[k][j] === undefined) s[k][j] = d[k][j];
   }
-  for (const k of ['chests', 'cats', 'gotGifts', 'orders', 'trainQ', 'names', 'nodes', 'relics', 'medals']) if (!Array.isArray(s[k])) s[k] = d[k];
+  for (const k of ['chests', 'cats', 'gotGifts', 'orders', 'trainQ', 'names', 'nodes', 'relics', 'medals', 'pets', 'vp', 'dates']) if (!Array.isArray(s[k])) s[k] = d[k];
+  for (const k of ['album', 'albumGot', 'noteSeen']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  s.pets = s.pets.filter(p => p && PET_KINDS[p.k]); s.dates = cleanDates(s.dates);
   if (s.exp && !(EXPEDS[s.exp.k] && Number.isFinite(s.exp.e))) s.exp = null;
   // números estragados (NaN, negativos) viram valores seguros
   const num = (v, def = 0) => (Number.isFinite(+v) && +v >= 0 ? +v : def);
@@ -200,7 +203,7 @@ function villageTitle(vl) { let t = VILLAGE_TITLES[0][1]; for (const [n, name] o
 const DROP_BONUS = { comida: 'moinho', madeira: 'serraria', pedra: 'mina', ferro: 'mina', ouro: 'mina' };
 function gatherMult(res) {
   let m = 1 + 0.1 * techLv(TECH_FOR[res]) + 0.05 * maxLvType(DROP_BONUS[res]) + Math.min(0.3, beleza() / 200) + seasonBonus(res) + relicBonus(res);
-  m = Math.max(0.3, m) * moodMult();
+  m = Math.max(0.3, m) * moodMult() * weatherMult(res);
   if (feastOn()) m *= 2;
   return m;
 }
@@ -315,6 +318,7 @@ function buildBlock(t) {
   if (S.level < D.lv) return `Libera no nível ${D.lv}`;
   if (t === 'coreto' && !S.partner) return 'Escolha seu par em 👥 Amigos primeiro 💑';
   if (countType(t) >= D.max(cLv())) return `Limite atingido (${D.max(cLv())}). Melhore o Centro da Vila`;
+  if (isDeco(t) && !decoAvail(t)) return decoWhen(t);
   if (!isDeco(t) && inConstruction().length >= builders()) return 'Construtores ocupados 👷';
   if (!has(bldCost(t, 1))) return 'Recursos insuficientes';
   return null;
@@ -622,6 +626,7 @@ function snapshot() {
     b: S.blds.filter(b => b.l > 0).map(b => (b.cr != null || b.cw != null || b.fl || b.vt != null ? [b.t, b.x, b.y, b.l, [b.cr ?? -1, b.cw ?? -1, b.fl ? 1 : 0, b.vt ?? -1]] : [b.t, b.x, b.y, b.l])),
     st: { b: S.stats.builds, o: S.stats.orders }, lv: S.love, par: S.partner, t: now(),
     wk: { id: ensureWeek().id, t: ensureWeek().t, sc: weekScore() }, tr: S.trophies || 0, rl: (S.relics || []).length,
+    m: S.note || undefined, ds: S.dates && S.dates.length ? S.dates : undefined, pt: S.pets.length ? S.pets.map(p => [p.k, p.c, p.n]) : undefined,
   };
 }
 const myCode = () => b64e(JSON.stringify(snapshot()));
@@ -639,6 +644,9 @@ function parseCode(text) {
       d.R = clamp(Math.floor(+d.R || START_R), START_R, MAX_R); d.lv = Math.max(0, +d.lv || 0); d.t = +d.t || now();
       d.wk = d.wk && typeof d.wk.id === 'string' ? { id: d.wk.id.slice(0, 10), t: String(d.wk.t || ''), sc: Math.max(0, +d.wk.sc || 0) } : null;
       d.tr = Math.max(0, Math.floor(+d.tr || 0)); d.rl = clamp(Math.floor(+d.rl || 0), 0, 99);
+      d.m = d.m && typeof d.m.m === 'string' ? { m: d.m.m.slice(0, 140), t: +d.m.t || 0 } : null;
+      d.ds = cleanDates(d.ds);
+      d.pt = Array.isArray(d.pt) ? d.pt.filter(p => Array.isArray(p) && PET_KINDS[p[0]] && /^#[0-9a-f]{6}$/i.test(p[1])).slice(0, 10).map(p => [p[0], p[1], String(p[2] || '').slice(0, 16)]) : [];
       d.b = d.b.filter(b => Array.isArray(b) && BUILDINGS[b[0]] && [1, 2, 3].every(i => Number.isFinite(+b[i])))
         .map(b => { const o = [b[0], clamp(Math.floor(+b[1]), 0, MAP - 4), clamp(Math.floor(+b[2]), 0, MAP - 4), clamp(Math.floor(+b[3]), 1, 999)]; if (Array.isArray(b[4])) o.push(b[4].slice(0, 4).map(v => Math.floor(+v || 0))); return o; }).slice(0, 1500);
       return d;
@@ -651,6 +659,7 @@ function addFriend(d) {
   if (d.id === S.id) { toast('Esse é o código da sua própria vila 😄'); return false; }
   const prev = S.friends[d.id];
   S.friends[d.id] = { d, added: prev ? prev.added : now(), gift: prev ? prev.gift : null };
+  checkNote(d);
   toast(prev ? `Vila de ${esc(d.n)} atualizada!` : `${esc(d.n)} agora é seu amigo(a)! 💛`, 'good');
   return true;
 }

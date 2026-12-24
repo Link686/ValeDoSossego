@@ -88,12 +88,12 @@ function decoNb(b) {
   const same = (dx, dy) => NBmap.get((b.x + dx) + ',' + (b.y + dy)) === b.t;
   return (same(0, -1) ? 1 : 0) | (same(1, 0) ? 2 : 0) | (same(0, 1) ? 4 : 0) | (same(-1, 0) ? 8 : 0);
 }
-const decoExtra = b => (DECOS[b.t].link ? decoNb(b) : Math.floor(hash2(b.x, b.y, 55) * 4));
+const decoExtra = b => (DECOS[b.t].link ? decoNb(b) : Math.floor(hash2(b.x, b.y, 55) * 4) + (DECOS[b.t].fr && typeof fruitRipe === 'function' && !fruitRipe(b) ? 8 : 0));
 
 // ======================================================
 // MODO DETALHADO
 // ======================================================
-function hdTree(ctx, X, gy, d, t, seed, winter) {
+function hdTree(ctx, X, gy, d, t, seed, winter, ripe = true) {
   const L = d.lf, sway = Math.sin(t * 1.3 + seed * 7) * 1.2, s = 0.95 + hash2(seed, 1, 3) * 0.12;
   shadow(ctx, X + 4, gy + 2, 14 * s, 5 * s, 0.24);
   if (d.s === 'palm') {
@@ -108,7 +108,7 @@ function hdTree(ctx, X, gy, d, t, seed, winter) {
       ctx.strokeStyle = shade(L, 0.7); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2, ty - 10, ex, ey); ctx.stroke();
       ctx.strokeStyle = winter ? '#e8f0f8' : shade(L, 1.15); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2, ty - 10, ex, ey); ctx.stroke();
     }
-    if (d.fr) { ctx.fillStyle = d.fr; for (const dx of [-3, 2, 0]) { ctx.beginPath(); ctx.arc(tx + dx, ty + 3 + Math.abs(dx), 2.6, 0, 7); ctx.fill(); } }
+    if (d.fr && ripe) { ctx.fillStyle = d.fr; for (const dx of [-3, 2, 0]) { ctx.beginPath(); ctx.arc(tx + dx, ty + 3 + Math.abs(dx), 2.6, 0, 7); ctx.fill(); } }
     return;
   }
   // tronco
@@ -139,8 +139,9 @@ function hdTree(ctx, X, gy, d, t, seed, winter) {
   }
   if (winter && d.s !== 'topiary') { ctx.fillStyle = '#f4f8ff'; for (const [dx, dy, r] of B) if (dy < -20) { ctx.beginPath(); ctx.ellipse(X + dx * s + sway - 1, gy + dy * s - r * 0.55, r * 0.75, r * 0.32, 0, 0, 7); ctx.fill(); } }
   if (d.bl) for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 3 ? d.bl : shade(L, 1.4); ctx.beginPath(); ctx.arc(X + (hash2(seed + i, 2, 41) - 0.5) * 26 * s + sway, gy - 22 + (hash2(seed, i, 43) - 0.5) * 18 * s, 1.6, 0, 7); ctx.fill(); }
-  if (d.fr) for (let i = 0; i < 6; i++) {
+  if (d.fr) for (let i = 0; i < (ripe ? 6 : 3); i++) {
     const ax = X + (hash2(i, seed, 8) - 0.5) * 22 * s + sway, ay = gy - 20 + (hash2(seed, i, 9) - 0.4) * 14 * s;
+    if (!ripe) { ctx.fillStyle = '#9ccc4a'; ctx.beginPath(); ctx.arc(ax, ay, 1.4, 0, 7); ctx.fill(); continue; }
     ctx.fillStyle = d.fr; ctx.beginPath(); ctx.arc(ax, ay, 2.4, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(ax - 1.2, ay - 1.4, 1, 1);
   }
   if (d.bl && d.s === 'round' && !winter) for (let i = 0; i < 4; i++) { ctx.fillStyle = hexA(d.lf, 0.8); ctx.beginPath(); ctx.ellipse(X - 10 + i * 7, gy + 3 + (i % 2), 1.8, 1, 0.4, 0, 7); ctx.fill(); }
@@ -207,7 +208,7 @@ function hdLink(ctx, type, px, py, nb, season) {
 }
 function drawDecoHD(ctx, type, px, py, pw, ph, t, b) {
   const d = DECOS[type], season = seasonOf(), winter = season === 'inverno', seed = b ? b.x * 31 + b.y : 1;
-  if (d.g === 'arv') { hdTree(ctx, px + 16, py + 26, d, t, seed, winter); return; }
+  if (d.g === 'arv') { hdTree(ctx, px + 16, py + 26, d, t, seed, winter, b && typeof fruitRipe === 'function' ? fruitRipe(b) : true); return; }
   if (d.g === 'flor') { hdFlowers(ctx, px, py, d, t, seed); return; }
   if (d.link) { hdLink(ctx, type, px, py, b ? decoNb(b) : 0, season); return; }
   const cx = px + pw / 2, by = py + ph - 4;
@@ -348,13 +349,13 @@ function drawDecoHD(ctx, type, px, py, pw, ph, t, b) {
 // PIXEL ART
 // ======================================================
 function pxTree(b, d, o) {
-  const X = 14, gy = o.Y0 + 13, R = rampOf(d.lf), sn = o.snow, v = o.extra | 0;
+  const X = 14, gy = o.Y0 + 13, R = rampOf(d.lf), sn = o.snow, v = (o.extra | 0) & 3, green = (o.extra | 0) & 8;
   if (d.s === 'palm') {
     for (let i = 0; i < 20; i++) { const x = X + Math.round(Math.sin(i / 20 * 1.4) * 3); b.p(x, gy - i, i % 3 ? WOOD[3] : WOOD[2]); b.p(x + 1, gy - i, WOOD[4]); }
     const tx = X + 3, ty = gy - 20;
     for (const [dx, dy] of [[-9, 4], [-7, -2], [0, -5], [7, -2], [9, 4], [-4, 6], [5, 6]]) b.line(tx, ty, tx + dx, ty + dy, sn ? WHITE[4] : R[3]);
     for (const [dx, dy] of [[-8, 3], [-6, -1], [6, -1], [8, 3]]) b.p(tx + dx, ty + dy + 1, R[2]);
-    if (d.fr) { b.r(tx - 1, ty + 1, 2, 2, d.fr); b.p(tx + 1, ty + 2, d.fr); }
+    if (d.fr && !green) { b.r(tx - 1, ty + 1, 2, 2, d.fr); b.p(tx + 1, ty + 2, d.fr); }
     b.under(X + 2, gy + 1, 6, 2); return;
   }
   const trunk = d.s === 'birch' ? ['#3a3438', '#8a8a86', '#cfcdc4', '#ecebe4', '#ffffff', '#ffffff'] : d.tr ? rampOf(d.tr) : WOOD;
@@ -375,7 +376,7 @@ function pxTree(b, d, o) {
   if (d.s === 'willow') for (let i = 0; i < 9; i++) { const x = X - 8 + i * 2; for (let y = top + 2; y < top + 13 - Math.abs(i - 4); y++) b.p(x, y, (y + i) % 3 ? R[2] : R[3]); }
   for (let k = 0; k < 18; k++) { const x = X + Math.round((hh(k, v, 3) - 0.5) * 16), y = top + Math.round((hh(v, k, 4) - 0.5) * 12); if (b.get(x, y)) b.p(x, y, R[5]); }
   if (d.bl) for (let k = 0; k < 14; k++) { const x = X + Math.round((hh(k, v, 6) - 0.5) * 16), y = top + Math.round((hh(v, k, 7) - 0.5) * 12); if (b.get(x, y)) b.p(x, y, d.bl); }
-  if (d.fr) for (let k = 0; k < 5; k++) { const x = X + Math.round((hh(k, v, 8) - 0.5) * 13), y = top + 1 + Math.round((hh(v, k, 9) - 0.4) * 9); if (b.get(x, y)) { b.p(x, y, d.fr); b.p(x + 1, y, tone(d.fr, -0.3)); b.p(x, y + 1, tone(d.fr, -0.3)); } }
+  if (d.fr) for (let k = 0; k < (green ? 3 : 5); k++) { const x = X + Math.round((hh(k, v, 8) - 0.5) * 13), y = top + 1 + Math.round((hh(v, k, 9) - 0.4) * 9); if (green) { if (b.get(x, y)) b.p(x, y, '#9ccc4a'); continue; } if (b.get(x, y)) { b.p(x, y, d.fr); b.p(x + 1, y, tone(d.fr, -0.3)); b.p(x, y + 1, tone(d.fr, -0.3)); } }
   if (sn && d.s !== 'topiary') for (let x = 0; x < b.w; x++) for (let y = 0; y < b.h; y++) { if (b.get(x, y)) { if (y < gy - 6) { b.p(x, y, WHITE[5]); if (hh(x, y, 2) < 0.5) b.p(x, y + 1, WHITE[4]); } break; } }
   b.under(X + 2, gy + 1, 7, 2);
 }

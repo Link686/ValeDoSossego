@@ -50,6 +50,8 @@ function renderHUD() {
         </span>
       </button>
       <div class="topicons">
+        <button class="ic" data-a="photo" title="Tirar foto da vila">📷</button>
+        <button class="ic" data-a="open" data-v="album" title="Álbum">📖${albumClaimable() ? '<span class="dot"></span>' : ''}</button>
         <button class="ic" data-a="open" data-v="amigos" title="Amigos">👥</button>
         <button class="ic" data-a="open" data-v="conquistas" title="Conquistas">🏆${ACHIEVEMENTS.some(achClaimable) ? '<span class="dot"></span>' : ''}</button>
         <button class="ic" data-a="open" data-v="config" title="Opções">⚙️</button>
@@ -63,7 +65,7 @@ function renderHUD() {
       <span class="r" title="Ampulhetas: aceleram obras">⏳<span class="rv">${S.boost.amp}<small>ampulhetas</small></span></span>
       <span class="r" title="Festas: todos 2× mais rápidos">🎉<span class="rv">${S.boost.festa}<small>festas</small></span></span>
     </div>
-    <div class="banner"><span><button class="seasonb" data-a="open" data-v="humor" title="Estação">${SEASONS[seasonOf()].e} ${SEASONS[seasonOf()].n}</button> 🏘️ ${esc(S.farm)}${hungry() ? ' · <b class="feast">😣 Fome!</b>' : ''}${feastOn() ? ` · <b class="feast">🎉 Festa ${fmtT(S.feastEnd - now())}</b>` : ''}</span><span class="vl">Vila nível ${villageLevel()} · ${villageTitle(villageLevel())}</span></div>`;
+    <div class="banner"><span><button class="seasonb" data-a="open" data-v="humor" title="Estação">${SEASONS[seasonOf()].e} ${SEASONS[seasonOf()].n}</button><button class="seasonb" data-a="open" data-v="clima" title="Clima">${WEATHERS[weatherNow().k].e} ${WEATHERS[weatherNow().k].n}${weatherNow().rainbow ? ' 🌈' : ''}</button> 🏘️ ${esc(S.farm)}${hungry() ? ' · <b class="feast">😣 Fome!</b>' : ''}${feastOn() ? ` · <b class="feast">🎉 Festa ${fmtT(S.feastEnd - now())}</b>` : ''}</span><span class="vl">Vila nível ${villageLevel()} · ${villageTitle(villageLevel())}</span></div>`;
   const idle = idleCount(), ready = S.orders.filter(o => !o.wait && has(o.items)).length;
   setBadge('aldeoes', idle);
   setBadge('pedidos', ready);
@@ -81,6 +83,8 @@ function renderHUD() {
   qc.innerHTML = `<small>${q.who}</small><b>📜 ${esc(q.t)}</b>${mr ? `<small>✅ ${mr} missão(ões) pronta(s)! Toque para pegar</small>` : `<div class="bar"><i style="width:${(qa / qb) * 100}%"></i></div><small>Progresso: ${fmtN(qa)} de ${fmtN(qb)}</small>`}`;
   setBadge('casal', S.loveClaimed < loveStage() ? '!' : 0);
   setBadge('missoes', mr);
+  setBadge('aldeoes', ((S.vreq ? '💬' : '') + (S.wed ? '💍' : '')) || idle);
+  vidaHUD();
 }
 function setBadge(v, n) { const el = document.querySelector(`#bottom [data-v="${v}"] .badge`); if (el) { el.textContent = n; el.hidden = !n; } }
 function updateTimers() {
@@ -156,7 +160,7 @@ const MODALS = {
       return `<h3>${D.e} ${D.n}</h3><p class="center"><small>${D.d} · ✨ +${D.deco} de beleza</small></p>
         <div class="actions center"><button class="btn go" data-a="move" data-v="${b.id}">✋ Mover</button><button class="btn" data-a="place" data-v="${b.t}">➕ Colocar outro</button>
         <button class="btn" data-a="cust" data-k="fl" data-v="${b.id}">↔️ Virar</button><button class="btn danger" data-a="removeDeco" data-v="${b.id}">📦 Guardar</button></div>
-        <p class="center"><small>Guardar devolve metade do custo.</small></p>`;
+        <p class="center"><small>Guardar devolve metade do custo.</small></p>${bldExtra(b)}`;
     }
     let h = `<h3>${D.e} ${D.n} ${b.l ? `<span class="tag">Nível ${b.l}</span>` : ''}</h3><p class="center"><small>${D.d}</small></p>`;
     if (b.up) {
@@ -173,6 +177,7 @@ const MODALS = {
         <div class="actions"><button class="btn ${why ? '' : 'go'}" data-a="upgrade" data-v="${b.id}" ${maxed ? 'disabled' : ''}>⬆️ Melhorar</button>
         <button class="btn" data-a="move" data-v="${b.id}">✋ Mover</button></div></div>`;
     }
+    h += bldExtra(b);
     if (b.l && custOk(b.t)) h += custSection(b);
     return h;
   },
@@ -196,7 +201,7 @@ const MODALS = {
       ${rows}
       <div class="card row"><span class="be">🎉</span><div class="grow1"><b>Festa na Vila</b><br><small>Todos trabalham 2× mais rápido por 15 min. Você tem ${S.boost.festa}.</small></div>
       <button class="btn ${S.boost.festa ? 'go' : ''}" data-a="festa">Usar</button></div>
-      <div class="actions center"><button class="btn" data-a="openCentro">🏰 Treinar mais no Centro</button></div>`;
+      <div class="actions center"><button class="btn" data-a="openCentro">🏰 Treinar mais no Centro</button></div>${aldeoesExtra()}`;
   },
   pedidos() {
     return `<h3>📋 Pedidos</h3><p class="center"><small>O Mercado libera mais clientes ao mesmo tempo.</small></p>` + S.orders.map((o, i) => {
@@ -282,7 +287,7 @@ const MODALS = {
     let h = `<h3>💑 Projeto do Casal</h3>`;
     if (!p) return h + `<div class="card center"><p>Construam juntos um monumento ao amor de vocês 💕</p><p><small>1. Mande seu link de vila para seu amor em 👥 Amigos<br>2. Adicione a vila dele(a)<br>3. Toque em 💑 ao lado do nome para escolher seu par</small></p>
       <button class="btn go" data-a="open" data-v="amigos">👥 Abrir Amigos</button></div>
-      <div class="card"><b>🎁 Mandar presente</b><br><small>Você pode mandar recursos com uma cartinha para qualquer pessoa, mesmo sem par.</small><div class="actions"><button class="btn" data-a="open" data-v="presente">💌 Escrever presente</button></div></div>`;
+      <div class="card"><b>🎁 Mandar presente</b><br><small>Você pode mandar recursos com uma cartinha para qualquer pessoa, mesmo sem par.</small><div class="actions"><button class="btn" data-a="open" data-v="presente">💌 Escrever presente</button></div></div>${casalExtra()}`;
     h += `<div class="card center"><div class="big">${esc(S.avatar)} 💕 ${esc(p.d.a || '🧑‍🌾')}</div><b>${esc(S.name)} & ${esc(p.d.n)}</b>
       <p><small>Estágio <b>${st}</b> · ${fmtN(tot)} pontos de amor (você ${fmtN(S.love)} + ${esc(p.d.n)} ${fmtN(partnerLove())})</small></p>
       <div class="lovebar"><i style="width:${clamp(((tot - lo) / (hi - lo)) * 100, 0, 100)}%"></i></div><small>Próximo estágio: ${fmtN(hi)}</small>
@@ -291,7 +296,7 @@ const MODALS = {
       <div class="card"><b>💝 Doar para o projeto</b><br><small>Cada recurso vale pontos de amor (🪙 vale mais).</small>
       ${['comida', 'madeira', 'pedra', 'ferro', 'ouro'].map(k => { const q = k === 'ouro' ? 50 : 200; return `<div class="row trow"><span>${RES[k].e} ${q} → 💕 ${Math.round(q * LOVE_W[k])}</span><button class="btn small" data-a="donate" data-k="${k}" data-v="${q}" ${S.res[k] >= q ? '' : 'disabled'}>Doar</button></div>`; }).join('')}</div>
       <div class="card">${co ? `💕 Coreto do Amor nível ${co.l}. Ele cresce a cada estágio!` : `<b>💕 Coreto do Amor</b><br><small>Construa o coreto na vila: ele fica mais bonito a cada estágio.</small><div class="actions"><button class="btn go" data-a="place" data-v="coreto">🔨 Construir</button></div>`}</div>
-      <div class="card"><b>🎁 Presentes</b><br><small>Mande recursos com uma cartinha 💌</small><div class="actions"><button class="btn go" data-a="open" data-v="presente">💌 Escrever presente</button><button class="btn" data-a="shareLink">📤 Mandar minha vila</button></div></div>`;
+      <div class="card"><b>🎁 Presentes</b><br><small>Mande recursos com uma cartinha 💌</small><div class="actions"><button class="btn go" data-a="open" data-v="presente">💌 Escrever presente</button><button class="btn" data-a="shareLink">📤 Mandar minha vila</button></div></div>${casalExtra()}`;
     return h;
   },
   presente() {
@@ -389,6 +394,7 @@ const MODALS = {
       <textarea id="importBox" rows="2" placeholder="Cole um backup aqui para restaurar..."></textarea>
       <div class="actions"><button class="btn go" data-a="pasteSave">📋 Colar e restaurar</button><button class="btn" data-a="importSave">♻️ Restaurar o que colei</button>
       <label class="btn">📂 Abrir arquivo<input type="file" id="importFile" accept=".txt,.json,text/plain" hidden></label></div>
+      ${configExtra()}
       <hr><button class="btn danger" data-a="reset">Começar do zero</button>
       <p class="center"><small>Vale do Sossego · feito com 💛 para jogar a dois</small></p>`;
   },
@@ -415,7 +421,8 @@ function custSection(b) {
     ${T > 0 ? `<div class="custrow"><small>Aparência</small><div class="actions">${looks}</div></div><small class="muted">Escolha um visual de nível mais baixo, se gostar mais. Os bônus continuam os do nível ${b.l}.</small>` : ''}
     <div class="actions"><button class="btn small ${b.fl ? 'go' : ''}" data-a="cust" data-k="fl" data-v="${b.id}">↔️ Virar para o outro lado</button><button class="btn small" data-a="cust" data-k="reset" data-v="${b.id}">↺ Voltar ao original</button></div></div>`;
 }
-const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen', 'openInApp', 'pastedLink']);
+const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen', 'openInApp', 'pastedLink', 'pesca', 'bichos', 'aldeao']);
+Object.assign(MODALS, VMODALS);
 
 function typeSection(b) {
   if (!b.l) return '';
@@ -470,6 +477,7 @@ document.addEventListener('pointerup', () => setTimeout(() => (touchingModal = f
 function renderModal(force) {
   if (!modal || (modal.static && !force)) return;
   if (!force && touchingModal) return;
+  if (!force && document.activeElement && document.activeElement.closest && document.activeElement.closest('#modalBox') && document.activeElement.matches('input, textarea, select')) return; // não apaga o que está digitando
   const box = $('#modalBox'), st = box.scrollTop;
   const html = (modal.name !== 'start' ? '<button class="x" data-a="close">✕</button>' : '') + MODALS[modal.name](modal.arg);
   if (!modal) return;
@@ -642,6 +650,7 @@ const ACTIONS = {
     toast('🌻 Toque nas construções e nos aldeões para interagir!', 'good');
     if (pendingLink) { const L = pendingLink; pendingLink = null; openLink(L); }
   },
+  ...VACTIONS,
 };
 async function copyText(t, msg) {
   try { await navigator.clipboard.writeText(t); toast(msg || 'Copiado! 📋', 'good'); }
@@ -833,13 +842,16 @@ function keyPan(dt) {
 function onTap(sx, sy) {
   if (!S) return;
   const w = screenToWorld(sx, sy);
+  if (!ghost && tapVidaFirst(w, sx, sy)) { renderHUD(); return; }
   if (ghost) {
     const D = ghostDim();
     ghost.x = Math.floor(w.x / TS - D.w / 2 + 0.5); ghost.y = Math.floor(w.y / TS - D.h / 2 + 0.5);
     updGhost(); return;
   }
   const h = hitTest(w.x, w.y);
-  if (!h) { selected = null; if (modal && !modal.static) closeModal(); return; }
+  if (!h) { selected = null; if (modal && !modal.static) closeModal(); tapVidaEmpty(w, sx, sy); renderHUD(); return; }
+  if (huntOn && W.own && h.kind !== 'vill' && h.kind !== 'pet') { toast('🗺️ Aqui tem coisa em cima. O tesouro fica enterrado no chão livre!'); return; }
+  if (tapVidaHit(h)) { renderHUD(); return; }
   if (h.kind === 'visitor') { if (W.own) openModal('visitor', h.ref.id); return; }
   if (h.kind === 'chest') { openChest(h.ref); renderHUD(); return; }
   if (h.kind === 'cat') { toast(`🐱 ${h.ref.name} ${h.ref.nap ? 'está tirando uma soneca 💤' : 'ronrona feliz 💕'}`); addPart('heart', h.ref.x, h.ref.y - 0.4); return; }
@@ -894,6 +906,7 @@ function slowTick(dt) {
     if (!(modal && modal.name === 'start')) moodTick(dt);
     S.cf = (S.cf || 0) + (curralRate() / 60) * dt;
     if (S.cf >= 1) { const n = Math.floor(S.cf); S.cf -= n; addRes('comida', n); }
+    vidaTick();
     S.hf = (S.hf || 0) + (honeyRate() / 60) * dt;
     if (S.hf >= 1) { const n = Math.floor(S.hf); S.hf -= n; addRes('ouro', n); }
     assignBuilders();

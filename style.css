@@ -259,3 +259,81 @@ h4 { margin: 8px 2px 4px; }
 .sw.sel { box-shadow: 0 0 0 3px var(--green-d); }
 body.pixel .tabb, body.pixel .dcard { border-radius: 0; box-shadow: 3px 3px 0 #181425; border-color: #181425; }
 body.pixel .sw { border-radius: 0; }
+
+/* ---------- vida na vila ---------- */
+.floatbtn.hunt { background: linear-gradient(135deg, #f6e2a8, #e8c07a); font-size: 18px; }
+body.pixel .floatbtn.hunt { background: #e4a672; }
+#zoombar { position: absolute; right: 10px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+#zoombar button { width: 38px; height: 38px; border-radius: 12px; border: 0; background: rgba(255, 250, 240, .92); box-shadow: var(--shadow); font-size: 20px; font-weight: 800; color: var(--ink); cursor: pointer; }
+#undoBtn { position: absolute; left: 10px; bottom: 12px; z-index: 3; border: 0; border-radius: 14px; padding: 8px 14px; font: inherit; font-weight: 800; background: #fffaf0; box-shadow: var(--shadow); cursor: pointer; color: var(--ink); }
+#huntBar { position: absolute; left: 50%; transform: translateX(-50%); top: 10px; z-index: 4; display: flex; align-items: center; gap: 8px; margin: 0; background: #fff3d6; border: 2px dashed #c8964f; white-space: nowrap; }
+#huntBar[hidden], #undoBtn[hidden] { display: none; }
+body.visiting #zoombar { bottom: 80px; }
+body.visiting #undoBtn, body.visiting #huntBar { display: none !important; }
+body.pixel #zoombar button, body.pixel #undoBtn { border-radius: 0; box-shadow: 3px 3px 0 #181425; border: 2px solid #181425; }
+.flash { position: fixed; inset: 0; background: #fff; z-index: 50; pointer-events: none; animation: flash .5s ease-out forwards; }
+@keyframes flash { from { opacity: .9; } to { opacity: 0; } }
+
+/* pescaria */
+.fishscene { position: relative; height: 130px; border-radius: 16px; overflow: hidden; margin: 6px 0;
+  background: radial-gradient(ellipse at 50% 120%, #2f7fb8 0%, #4aa0d0 45%, #8fd6f2 100%); }
+.fishscene.ice { background: radial-gradient(ellipse at 50% 60%, #2f6f98 0 18%, #dbe8f4 19% 100%); }
+.fishscene .ripple { position: absolute; left: 50%; top: 55%; width: 60px; height: 18px; margin: -9px 0 0 -30px; border: 2px solid rgba(255,255,255,.6); border-radius: 50%; animation: ripple 2.2s infinite; }
+.fishscene .bobber { position: absolute; left: 50%; top: 55%; margin: -14px 0 0 -10px; font-size: 20px; transition: transform .05s; }
+.fishscene .fcatch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0); font-size: 54px; }
+.fishscene.caught .fcatch { animation: catch .6s forwards; }
+.fishscene.caught .bobber, .fishscene.caught .ripple { display: none; }
+@keyframes ripple { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes catch { 0% { transform: translate(-50%, 10%) scale(.2) rotate(-30deg); } 70% { transform: translate(-50%, -60%) scale(1.15) rotate(10deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(0); } }
+.meter { position: relative; height: 26px; border-radius: 13px; background: #f3e6cc; border: 2px solid #c9a87a; margin: 8px 0; overflow: hidden; }
+.meter .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(#8fd87a, #5fb84c); }
+.meter .mark { position: absolute; top: -2px; bottom: -2px; width: 6px; border-radius: 3px; background: #e8463c; box-shadow: 0 0 4px rgba(0,0,0,.4); }
+.fmsg { min-height: 42px; }
+.bigbtn { font-size: 18px; padding: 12px 26px; min-width: 200px; }
+.good { color: #3f9a32; }
+body.pixel .fishscene, body.pixel .meter, body.pixel .meter .mark { border-radius: 0; }
+
+/* bichinhos e aldeões */
+.petrow { display: flex; align-items: center; gap: 8px; }
+.petrow .be { font-size: 30px; }
+.petrow .col { display: flex; flex-direction: column; gap: 4px; }
+.petname, .catname { font: inherit; font-weight: 800; border: 1px dashed transparent; background: transparent; padding: 2px 4px; border-radius: 6px; width: 100%; max-width: 180px; color: var(--ink); }
+.petname:focus, .catname:focus, .petname:hover, .catname:hover { border-color: var(--line); background: #fff; }
+label.mini { display: flex; align-items: center; gap: 6px; font-size: 12px; margin: 4px 0 0; }
+label.mini select, label.mini input { font-size: 12px; padding: 3px 6px; margin: 0; flex: 1; }
+.locked { opacity: .55; }
+.vrows { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-top: 6px; }
+.vrow { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 6px 4px; font: inherit; color: var(--ink); cursor: pointer; }
+.vrow span { font-size: 22px; }
+.vrow b { font-size: 12px; }
+.vrow small { font-size: 11px; min-height: 14px; }
+.love { color: #e75480; letter-spacing: 1px; }
+.card.req { background: #fff6e6; border: 2px solid #f1c04b; }
+.card.wed { background: #fff0f6; border: 2px solid #ffb3d1; }
+body.pixel .vrow { border-radius: 0; box-shadow: 3px 3px 0 #181425; border-color: #181425; }
+
+/* álbum */
+.tabs.wrap { flex-wrap: wrap; }
+.tabs.wrap .tabb { flex: 1 1 30%; font-size: 12px; padding: 6px; }
+.stks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.stk { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; background: #fffdf6; border: 2px solid #f1c04b; border-radius: 12px; padding: 8px 4px; }
+.stk .de { font-size: 30px; }
+.stk b { font-size: 12px; line-height: 1.15; }
+.stk small { font-size: 10px; color: var(--muted); }
+.stk.off { background: #f1ece0; border-style: dashed; border-color: #d8ccb4; }
+.stk.off .de { filter: grayscale(1); opacity: .5; }
+body.pixel .stk { border-radius: 0; }
+
+/* tesouro, clima, casal, som */
+.parchment { background: linear-gradient(135deg, #fbefd0, #f1dcaa); border: 2px solid #c8964f; text-align: center; }
+.parchment .big { font-size: 46px; }
+.fcs { display: flex; gap: 6px; margin-top: 6px; }
+.fc { flex: 1; display: flex; flex-direction: column; align-items: center; background: #f6f1e4; border-radius: 10px; padding: 6px 2px; }
+.fc span { font-size: 24px; }
+.fc small { font-size: 10px; text-align: center; }
+.letter.big2 { font-size: 17px; }
+.daterow { display: grid; grid-template-columns: 2fr 1fr 1fr 64px; gap: 4px; margin-top: 6px; }
+.daterow input, .daterow select { margin: 0; padding: 6px; font-size: 13px; min-width: 0; }
+label.slider { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; font-size: 14px; }
+label.slider input { flex: 1; max-width: 55%; margin: 0; accent-color: var(--green-d); }
+@media (max-width: 520px) { #huntBar { white-space: normal; width: 86%; font-size: 13px; } }

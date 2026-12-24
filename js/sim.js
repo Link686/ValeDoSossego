@@ -29,6 +29,7 @@ function resetEntities(pop, names) {
   W.dog = { x: c.x + 1.5, y: c.y + 3.6, tx: 0, ty: 0, wait: 1, phase: 0, dir: 1, moving: false };
   W.clouds = [];
   for (let i = 0; i < 5; i++) W.clouds.push({ x: Math.random() * MAP, y: Math.random() * MAP, s: 3 + Math.random() * 4, v: 0.15 + Math.random() * 0.2 });
+  initVida();
 }
 const SKINS = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'];
 const HAIRS = ['#3b2314', '#6b4423', '#d9a441', '#1f1f1f', '#a0522d'];
@@ -51,10 +52,11 @@ function syncJobs() {
   if (!W.own) return;
   const want = { ...S.jobs };
   W.vill.forEach(v => {
+    if (v.job && isKid(v.i)) { v.job = null; v.node = null; v.farm = null; } // criança não trabalha
     if (v.job) { if (want[v.job] > 0) want[v.job]--; else { v.job = null; v.node = null; v.farm = null; } }
   });
   W.vill.forEach(v => {
-    if (!v.job) { const k = RES_KEYS.find(k => want[k] > 0); if (k) { v.job = k; want[k]--; v.node = null; v.farm = null; } }
+    if (!v.job && !isKid(v.i)) { const k = RES_KEYS.find(k => want[k] > 0); if (k) { v.job = k; want[k]--; v.node = null; v.farm = null; } }
   });
   // quem está em expedição some do mapa até voltar
   let away = expAway();
@@ -263,7 +265,7 @@ function updParts(dt) {
     return p.life < p.max;
   });
   W.floats = W.floats.filter(f => { f.life += dt; f.y -= dt * 0.6; return f.life < 1.6; });
-  for (const c of W.clouds) { c.x += c.v * dt; if (c.x > MAP + 8) { c.x = -8; c.y = Math.random() * MAP; } }
+  for (const c of W.clouds) { c.x += c.v * dt * (weatherNow().k === 'vento' ? 4 : 1); if (c.x > MAP + 8) { c.x = -8; c.y = Math.random() * MAP; } }
 }
 function emitAmbient(dt) {
   for (const b of W.blds) {
@@ -289,5 +291,6 @@ function simStep(dt, t) {
   updCats(dt);
   emitSeason(dt);
   emitAmbient(dt);
+  vidaStep(dt);
   updParts(dt);
 }
