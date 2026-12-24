@@ -323,10 +323,24 @@ const MODALS = {
     return `<h3>👥 Amigos</h3>
       <div class="card"><b>Sua vila</b><br><small>Mande seu link para quem você ama 💛 Quem abrir vê sua vila de verdade, com os aldeões andando. Mande de novo sempre que quiser mostrar as novidades!</small>
       <div class="actions"><button class="btn go" data-a="shareLink">📤 Compartilhar link</button><button class="btn" data-a="copyCode">📋 Copiar código</button></div></div>
-      <div class="card"><b>Adicionar / atualizar amigo</b><br><small>Cole o link ou código que recebeu:</small>
-      <textarea id="friendCode" rows="2" placeholder="Cole aqui..."></textarea><button class="btn" data-a="addFriend">➕ Adicionar</button></div>
+      <div class="card"><b>Recebeu um link?</b><br><small>Link de vila ou de presente: ${isStandalone() ? 'copie no WhatsApp/mensagens e toque em Colar link.' : 'cole aqui.'}</small>
+      <div class="actions"><button class="btn go" data-a="pasteLink">📋 Colar link</button></div>
+      <textarea id="friendCode" rows="2" placeholder="...ou cole aqui o link ou código"></textarea><button class="btn" data-a="addFriend">➕ Abrir</button></div>
       <p class="center"><small>Toque em 🤍 para escolher seu par do 💑 Projeto do Casal.</small></p>
       ${fl || '<div class="card muted">Nenhum amigo ainda.</div>'}`;
+  },
+  openInApp(L) {
+    const ios = isIOS(), gift = L.kind === 'gift';
+    return `<div class="celebrate"><div class="big">📲</div><h3>${gift ? 'Chegou um presente! 🎁' : 'Chegou o link de uma vila! 🏘️'}</h3>
+      <p>${ios ? 'No iPhone, links sempre abrem no <b>Safari</b>, e o Safari guarda um jogo separado do app da tela inicial.' : 'Este link abriu no navegador, que guarda um jogo separado do app instalado.'} Para ${gift ? 'abrir o presente' : 'ver a vila'} no seu app:</p>
+      <ol class="steps"><li>Toque em <b>📋 Copiar link</b></li><li>Abra o <b>Vale do Sossego</b> pelo ícone da tela inicial</li><li>Toque em <b>👥 Amigos → 📋 Colar link</b></li></ol>
+      <div class="actions"><button class="btn go" data-a="copyPendingLink">📋 Copiar link</button><button class="btn" data-a="stayHere">Continuar aqui</button></div>
+      <p><small>Não instalou o app? Toque em “Continuar aqui”.</small></p></div>`;
+  },
+  pastedLink(L) {
+    return `<div class="celebrate"><div class="big">📋</div><h3>${L.kind === 'gift' ? 'Tem um presente copiado!' : 'Tem um link de vila copiado!'}</h3>
+      <p>Você copiou um link do Vale do Sossego. Quer abrir aqui no app?</p>
+      <div class="actions"><button class="btn go" data-a="usePasted">${L.kind === 'gift' ? '🎁 Abrir presente' : '🏘️ Ver a vila'}</button><button class="btn" data-a="close">Agora não</button></div></div>`;
   },
   addFriendPrompt(d) {
     return `<div class="celebrate"><div class="big">${esc(d.a || '🧑‍🌾')}</div><h3>${esc(d.n)} te mandou a vila!</h3>
@@ -351,10 +365,10 @@ const MODALS = {
 <b>🎨 Gráficos</b><div class="gfxs"><button class="gfxb ${GFX === 'hd' ? 'sel' : ''}" data-a="gfx" data-v="hd">🖼️ Detalhado<small>bonito e suave</small></button><button class="gfxb ${GFX === 'pixel' ? 'sel' : ''}" data-a="gfx" data-v="pixel">👾 Pixel art<small>estilo retrô</small></button></div>
       <label>💕 Data de namoro (dia/mês) — surpresa no dia!<input id="cfgAnniv" maxlength="5" placeholder="ex: 14/02" value="${esc(S.anniv || '')}"></label>
       <button class="btn go" data-a="saveSettings">Salvar</button>
-      <hr><b>💾 Backup do progresso</b><br><small>O jogo salva sozinho neste aparelho. Para trocar de aparelho, ou por segurança, guarde um backup.</small>
+      <hr><b>💾 Backup do progresso</b><br><small>O jogo salva sozinho neste aparelho. Para trocar de aparelho, ou por segurança, guarde um backup.${isIOS() ? '<br>📱 <b>iPhone:</b> o app da tela inicial e o Safari guardam jogos separados. Para levar o progresso de um para o outro: <b>Copiar backup</b> num e <b>Colar e restaurar</b> no outro.' : ''}</small>
       <div class="actions"><button class="btn" data-a="downloadSave">⬇️ Baixar backup</button><button class="btn" data-a="copySave">📋 Copiar backup</button></div>
       <textarea id="importBox" rows="2" placeholder="Cole um backup aqui para restaurar..."></textarea>
-      <div class="actions"><button class="btn" data-a="importSave">♻️ Restaurar backup</button>
+      <div class="actions"><button class="btn go" data-a="pasteSave">📋 Colar e restaurar</button><button class="btn" data-a="importSave">♻️ Restaurar o que colei</button>
       <label class="btn">📂 Abrir arquivo<input type="file" id="importFile" accept=".txt,.json,text/plain" hidden></label></div>
       <hr><button class="btn danger" data-a="reset">Começar do zero</button>
       <p class="center"><small>Vale do Sossego · feito com 💛 para jogar a dois</small></p>`;
@@ -366,10 +380,12 @@ const MODALS = {
       <label>Nome da vila<input id="stFarm" maxlength="28" placeholder="Vale do Sossego" value="${esc(old?.farm || '')}"></label>
       <div class="avs">${AVATARS.map((a, i) => `<button class="avb ${(old?.avatar ? a === old.avatar : i === 0) ? 'sel' : ''}" data-a="pickAv" data-v="${a}">${a}</button>`).join('')}</div>
       <b>🎨 Gráficos</b><div class="gfxs"><button class="gfxb ${GFX === 'hd' ? 'sel' : ''}" data-a="gfx" data-v="hd">🖼️ Detalhado<small>bonito e suave</small></button><button class="gfxb ${GFX === 'pixel' ? 'sel' : ''}" data-a="gfx" data-v="pixel">👾 Pixel art<small>estilo retrô</small></button></div>
-      <button class="btn go" data-a="startGame">Fundar a vila 🌱</button></div>`;
+      <button class="btn go" data-a="startGame">Fundar a vila 🌱</button>
+      <p><small>Já tem uma vila em outro lugar (Safari, app, outro aparelho)? Lá, em ⚙️ Opções, toque em <b>Copiar backup</b>, e depois aqui:</small></p>
+      <button class="btn" data-a="pasteSave">♻️ Colar backup da minha vila</button></div>`;
   },
 };
-const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen']);
+const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen', 'openInApp', 'pastedLink']);
 
 function typeSection(b) {
   if (!b.l) return '';
@@ -413,6 +429,7 @@ function openModal(name, arg) {
 }
 function closeModal() {
   if (modal && modal.name === 'start') return;
+  if (noSave && modal && modal.name === 'openInApp') { pendingLink = modal.arg; openModal('start', oldProfile()); return; }
   modal = null; selected = null;
   $('#modal').classList.remove('open');
   showPending();
@@ -514,7 +531,24 @@ const ACTIONS = {
   gift: () => { if (W.visitId) friendGift(W.visitId); renderVisitBar(); },
   backHome: endVisit,
   removeFriend: v => { if (confirm(`Remover ${S.friends[v]?.d.n} da lista de amigos?`)) { delete S.friends[v]; if (S.partner === v) S.partner = null; openModal('amigos'); } },
-  addFriend: () => { if (addFriend(parseCode($('#friendCode')?.value))) openModal('amigos'); },
+  addFriend: () => { const v = $('#friendCode')?.value || ''; if (parseLink(v)) { closeModal(); openLink(parseLink(v)); } else if (addFriend(parseCode(v))) openModal('amigos'); },
+  pasteLink: async () => {
+    const t = await readClip(); const L = parseLink(t);
+    if (!L) { toast(t ? 'O que está copiado não é um link do Vale 😕' : 'Não consegui ler. Cole no campo abaixo 👇', 'bad'); $('#friendCode')?.focus(); return; }
+    closeModal(); openLink(L);
+  },
+  pasteSave: async () => {
+    let t = (await readClip() || $('#importBox')?.value || '').trim();
+    if (!t || t.length < 40) t = (prompt('Cole aqui o backup da sua vila:') || '').trim();
+    if (!t) return;
+    if (noSave || confirm('Substituir o progresso atual por este backup?')) importText(t);
+  },
+  copyPendingLink: () => { if (modal && modal.arg) { copyText(modal.arg.url, 'Link copiado! Agora abra o app pela tela inicial 📲'); } },
+  stayHere: () => {
+    const L = modal.arg; modal = null; $('#modal').classList.remove('open');
+    if (noSave) { pendingLink = L; openModal('start', oldProfile()); } else openLink(L);
+  },
+  usePasted: () => { const L = modal.arg; modal = null; $('#modal').classList.remove('open'); openLink(L); },
   acceptFriend: () => { const d = modal.arg; addFriend(d); modal = null; $('#modal').classList.remove('open'); startVisit(d.id); },
   shareLink: async () => {
     const url = myLink();
@@ -556,8 +590,9 @@ const ACTIONS = {
     refreshOrders(); save();
     modal = null; $('#modal').classList.remove('open');
     setOwnWorld(); focusOn(C0 + 0.5, C0 + 1);
+    noSave = false; save();
     toast('🌻 Toque nas construções e nos aldeões para interagir!', 'good');
-    checkHashFriend();
+    if (pendingLink) { const L = pendingLink; pendingLink = null; openLink(L); }
   },
 };
 async function copyText(t, msg) {
@@ -600,21 +635,52 @@ function endVisit() {
   if (visitStart) { completeTimers(); const got = applyOffline(now() - visitStart); visitStart = 0; if (Object.keys(got).length) toast(`Enquanto você visitava: ${rewardText(got)}`, 'good'); assignBuilders(); }
   renderHUD();
 }
-function checkHashFriend() {
-  const gm = location.hash.match(/presente=([A-Za-z0-9_-]+)/);
-  if (gm) {
-    history.replaceState(null, '', location.pathname + location.search);
-    const g = parseGift(gm[1]);
+// ---------- links de vila e presente ----------
+// No iPhone o link sempre abre no Safari (que tem outro save, separado do app da tela inicial).
+// Então o Safari avisa e copia o link, e no app é só tocar em Amigos → Colar link.
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let pendingLink = null;
+function parseLink(text) {
+  text = String(text || '');
+  const g = text.match(/presente=([A-Za-z0-9_-]+)/);
+  if (g) return { kind: 'gift', code: g[1], url: location.href.split('#')[0] + '#presente=' + g[1] };
+  const v = text.match(/vila=([A-Za-z0-9_-]+)/);
+  if (v) return { kind: 'vila', code: v[1], url: location.href.split('#')[0] + '#vila=' + v[1] };
+  return null;
+}
+async function readClip() {
+  try { return navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : ''; } catch (e) { return ''; }
+}
+// app aberto (ou voltando para a frente): o link copiado no Safari está na área de transferência
+let clipAsked = '';
+async function checkClipboardLink() {
+  if (!isStandalone() || isIOS() || !S || noSave || W.visitId || modal || pending.length) return;
+  // (no iPhone ler a área de transferência sem um toque não funciona: lá o caminho é o botão Colar link)
+  let t = '';
+  try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) { t = ''; }
+  const L = parseLink(t); if (!L || L.code === clipAsked) return;
+  clipAsked = L.code;
+  if (L.kind === 'gift') { const g = parseGift(L.code); if (!g || g.f === S.id || S.gotGifts.includes(g.g)) return; }
+  if (L.kind === 'vila') { const d = parseCode(L.code); if (!d || d.id === S.id || (S.friends[d.id] && S.friends[d.id].d.t >= d.t)) return; }
+  openModal('pastedLink', L);
+}
+function takeHashLink() {
+  const L = parseLink(location.hash);
+  if (L) history.replaceState(null, '', location.pathname + location.search);
+  return L;
+}
+function openLink(L) {
+  if (!L) return;
+  if (L.kind === 'gift') {
+    const g = parseGift(L.code);
     if (!g) { toast('Link de presente inválido 😕', 'bad'); return; }
     if (g.f === S.id) { toast('Esse é um presente que você mandou 😄'); return; }
     if (S.gotGifts.includes(g.g)) { toast('Esse presente já foi aberto 🎁'); return; }
     pending.unshift({ name: 'giftOpen', arg: g });
     showPending(); return;
   }
-  const m = location.hash.match(/vila=([A-Za-z0-9_-]+)/);
-  if (!m) return;
-  history.replaceState(null, '', location.pathname + location.search);
-  const d = parseCode(m[1]);
+  const d = parseCode(L.code);
   if (!d) { toast('Link de vila inválido 😕', 'bad'); return; }
   if (d.id === S.id) { toast('Esse é o link da sua própria vila 😄'); return; }
   pending.unshift({ name: 'addFriendPrompt', arg: d });
@@ -803,11 +869,15 @@ function welcomeLines(got, done) {
 
 function init() {
   resize();
+  const L = takeHashLink();
   S = load();
+  // aberto pelo link no Safari do iPhone: o save do app instalado não está aqui
+  const askApp = L && isIOS() && !isStandalone();
   if (!S) {
+    noSave = true;
     // mundo de fundo bonito enquanto escolhe o nome
     S = newState(); setOwnWorld(); const tmp = S; S = tmp; focusOn(C0 + 0.5, C0 + 1);
-    openModal('start', oldProfile());
+    if (askApp) openModal('openInApp', L); else { pendingLink = L; openModal('start', oldProfile()); }
     S = tmp;
   } else {
     const away = now() - (S.lastSeen || now());
@@ -820,16 +890,20 @@ function init() {
     if (away > 3 * MIN) pending.unshift({ name: 'welcome', arg: { away, lines: welcomeLines(got, done) } });
     renderHUD();
     showPending();
-    checkHashFriend();
+    if (askApp) openModal('openInApp', L); else if (L) openLink(L);
+    else setTimeout(checkClipboardLink, 800);
   }
   cam.z = cw < 600 ? 1.1 : 1.4;
   requestAnimationFrame(frame);
 }
 
 saveIv = setInterval(() => { if (S && !(modal && modal.name === 'start')) save(); }, 5000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S && !(modal && modal.name === 'start')) save(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && S && !(modal && modal.name === 'start')) save();
+  if (document.visibilityState === 'visible') setTimeout(checkClipboardLink, 500);
+});
 window.addEventListener('pagehide', () => { if (S && !(modal && modal.name === 'start')) save(); });
-window.addEventListener('hashchange', () => S && checkHashFriend());
+window.addEventListener('hashchange', () => { if (S && !noSave) openLink(takeHashLink()); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 init();

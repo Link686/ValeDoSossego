@@ -154,8 +154,9 @@ function migrate(s) {
   s.nextId = Math.max(num(s.nextId, 1), ...s.blds.map(b => b.id + 1));
   return s;
 }
+let noSave = false; // vila de mentirinha no fundo enquanto ninguém fundou a sua
 function save() {
-  if (!S) return;
+  if (!S || noSave) return;
   S.lastSeen = now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); flashSaved(); } catch (e) { console.warn('Falha ao salvar', e); }
 }
@@ -631,7 +632,7 @@ function importText(text) {
   let s = null;
   try { s = JSON.parse(text); } catch (e) { try { s = JSON.parse(b64d(text)); } catch (e2) { s = null; } }
   if (!s || !s.blds || !s.res) { toast('Backup inválido 😕', 'bad'); return false; }
-  S = migrate(s); save();
-  location.reload();
+  noSave = false; S = migrate(s); save();
+  location.replace(location.pathname + location.search);
   return true;
 }
