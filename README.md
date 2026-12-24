@@ -81,7 +81,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v7'` em `sw.js` para `v8`, `v9`... Assim os aparelhos baixam a versão nova.
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v8'` em `sw.js` para `v9`, `v10`... Assim os aparelhos baixam a versão nova.
 
 ## Rodar localmente
 

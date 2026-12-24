@@ -67,17 +67,38 @@ function genNodes(seed, blds) {
   cluster('pedra', C0 - 7, C0 + 5, 4, 1.2);
   cluster('ferro', C0 + 8, C0 + 0, 3, 1);
   cluster('ouro', C0 - 8, C0 + 0, 3, 1);
+  // bosques extras
+  cluster('arvore', C0 - 1, C0 - 9, 8, 3);
+  cluster('arvore', C0 + 9, C0 - 4, 7, 2.5);
+  cluster('arvore', C0 - 9, C0 + 8, 7, 2.5);
   // resto do mapa
-  for (let i = 0; i < 85; i++) {
+  for (let i = 0; i < 115; i++) {
     const x = R() * MAP, y = R() * MAP, d = Math.max(Math.abs(x - C0), Math.abs(y - C0));
     if (d < 11) continue;
     const r = R();
-    let t = r < 0.52 ? 'arvore' : r < 0.67 ? 'arbusto' : r < 0.8 ? 'pedra' : r < 0.91 ? 'ferro' : 'ouro';
+    let t = r < 0.6 ? 'arvore' : r < 0.72 ? 'arbusto' : r < 0.8 ? 'pedra' : r < 0.91 ? 'ferro' : 'ouro';
     if (t === 'ouro' && d < 16 && R() < 0.6) t = 'pedra';
-    const n = t === 'arvore' ? 8 + Math.floor(R() * 14) : 3 + Math.floor(R() * 4);
+    const n = t === 'arvore' ? 10 + Math.floor(R() * 16) : 3 + Math.floor(R() * 4);
     cluster(t, x, y, n, t === 'arvore' ? 3.5 : 1.5);
   }
   return nodes;
+}
+// saves antigos: planta bosques novos nos lugares vazios (uma vez sÃ³)
+function addForest(s) {
+  const R = mulberry32((s.seed ^ 0x5eed) >>> 0), occ = new Set(s.nodes.map(n => n.x + ',' + n.y));
+  const blocked = (x, y) => s.blds.some(b => { const D = BUILDINGS[b.t]; return x >= b.x - 1 && x <= b.x + D.w && y >= b.y - 1 && y <= b.y + D.h; });
+  let added = 0;
+  for (let i = 0; i < 70; i++) {
+    const cx = R() * MAP, cy = R() * MAP, d = Math.max(Math.abs(cx - C0), Math.abs(cy - C0));
+    if (d < 8) continue;
+    for (let k = 0, n = 6 + Math.floor(R() * 10); k < n * 2 && n > 0; k++) {
+      const x = Math.round(cx + (R() - 0.5) * 6), y = Math.round(cy + (R() - 0.5) * 6), key = x + ',' + y;
+      if (x < 1 || y < 1 || x >= MAP - 1 || y >= MAP - 1 || occ.has(key) || blocked(x, y)) continue;
+      if (Math.abs(x - C0) <= 3 && Math.abs(y - C0) <= 3) continue;
+      occ.add(key); s.nodes.push({ t: 'arvore', x, y, a: NODES.arvore.a, r: 0 }); n--; added++;
+    }
+  }
+  return added;
 }
 
 // ---------- estado ----------
@@ -85,6 +106,7 @@ function newState(name = 'Fazendeiro(a)', farm = 'Vale do Sossego', avatar = 'ðŸ
   const t = now(), seed = (Math.random() * 2147483647) | 0;
   const blds = START_BLDS.map((b, i) => ({ id: i + 1, t: b.t, x: b.x, y: b.y, l: 1, up: null }));
   return {
+    forestV: 1,
     v: 2, id: Math.random().toString(36).slice(2, 8) + t.toString(36),
     name, farm, avatar, created: t, lastSeen: t, seed,
     level: 1, xp: 0, xpf: 0,
@@ -104,6 +126,7 @@ function newState(name = 'Fazendeiro(a)', farm = 'Vale do Sossego', avatar = 'ðŸ
   };
 }
 function migrate(s) {
+  const needForest = !s.forestV;
   const d = newState(s.name, s.farm, s.avatar);
   for (const k in d) if (s[k] === undefined) s[k] = d[k];
   for (const k in d.stats) if (s.stats[k] === undefined) s.stats[k] = 0;
@@ -125,6 +148,8 @@ function migrate(s) {
   s.blds = s.blds.filter(b => b && BUILDINGS[b.t] && Number.isFinite(b.x) && Number.isFinite(b.y));
   if (!s.blds.some(b => b.t === 'centro')) s.blds.unshift(d.blds.find(b => b.t === 'centro'));
   if (!s.nodes.length) s.nodes = genNodes(s.seed, START_BLDS);
+  else if (needForest) addForest(s);
+  s.forestV = 1;
   while (s.names.length < s.pop) s.names.push(VNAMES[s.names.length % VNAMES.length]);
   s.nextId = Math.max(num(s.nextId, 1), ...s.blds.map(b => b.id + 1));
   return s;

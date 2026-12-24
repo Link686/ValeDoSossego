@@ -232,20 +232,11 @@ function drawGround(g, ox, oy, w, h, season) {
 
 // ---------- praça e caminhos de terra ligando as portas à praça ----------
 let pathCache = null;
-function pathSig(season) {
-  let h = 7; for (const b of W.blds) h = (h * 31 + b.x * 131 + b.y * 17 + b.t.charCodeAt(1) * 7 + (b.l > 0 ? 3 : 0)) | 0;
-  const c = wCentro(); return `${season}:${h}:${c.x},${c.y},${c.l}:${W.blds.length}`;
-}
+const pathSig = pathSigAll;
 function buildPaths(season) {
-  const c = wCentro(), ctier = tierOf(c.l), P = season === 'inverno' ? SNOWP : DIRT;
-  const pcx = Math.round((c.x + 1.5) * PT), pcy = Math.round((c.y + 2.6) * PT);
-  const rx = (3 + c.l * 0.15) * PT, ry = (2.3 + c.l * 0.1) * PT;
-  const segs = [];
-  for (const b of W.blds) {
-    const D = BUILDINGS[b.t]; if (b.t === 'centro' || b.t === 'jardim' || b.l < 1) continue;
-    const dx = Math.round((b.x + D.w / 2) * PT), dy = Math.round((b.y + D.h) * PT) + 1, my = dy + 5;
-    segs.push([dx, dy, dx, my, b.t === 'casa' || b.t === 'poco' ? 2 : 3], [dx, my, pcx, my, 2], [pcx, my, pcx, pcy, 3]);
-  }
+  const L = pathLayout(), ctier = L.tier, P = season === 'inverno' ? SNOWP : DIRT;
+  const pcx = Math.round(L.pcx * PT), pcy = Math.round(L.pcy * PT), rx = L.rx * PT, ry = L.ry * PT;
+  const segs = L.segs.map(s => [Math.round(s[0] * PT), Math.round(s[1] * PT), Math.round(s[2] * PT), Math.round(s[3] * PT), s[4]]);
   let x0 = pcx - rx - 4, x1 = pcx + rx + 4, y0 = pcy - ry - 4, y1 = pcy + ry + 4;
   for (const s of segs) { x0 = Math.min(x0, s[0] - 6, s[2] - 6); x1 = Math.max(x1, s[0] + 6, s[2] + 6); y0 = Math.min(y0, s[1] - 6, s[3] - 6); y1 = Math.max(y1, s[1] + 6, s[3] + 6); }
   x0 = Math.floor(x0); y0 = Math.floor(y0);
@@ -1326,6 +1317,7 @@ function drawPixelWorld(g, ox, oy, w, h, t) {
   const inView = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
   const items = [], lightsP = [], c = wCentro();
   for (const n of W.nodes) if (inView(n.x, n.y)) items.push({ y: n.y + 0.9, f: () => (n.t === 'arvore' ? drawTreeP(g, n, t, season) : n.t === 'arbusto' ? drawBushP(g, n, season) : drawRockP(g, n, t, season)) });
+  for (const n of decoTrees(x0, y0, x1, y1)) items.push({ y: n.y + 0.9, f: () => drawTreeP(g, n, t, season) });
   for (const b of W.blds) {
     const D = BUILDINGS[b.t]; if (!inView(b.x, b.y) && !inView(b.x + D.w, b.y + D.h)) continue;
     const flat = b.l > 0 && FLATP[b.t];

@@ -626,6 +626,9 @@ function resize() {
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
 }
 window.addEventListener('resize', resize);
+// o mapa muda de tamanho quando o topo da tela cresce ou encolhe (sem a janela mudar):
+// sem isto o desenho ficava esticado e o toque caía no lugar errado
+if (window.ResizeObserver) new ResizeObserver(() => { if (cv.clientWidth !== cw || cv.clientHeight !== ch) resize(); }).observe(cv);
 const screenToWorld = (sx, sy) => ({ x: cam.x + (sx - cw / 2) / cam.z, y: cam.y + (sy - ch / 2) / cam.z });
 function clampCam() {
   cam.z = clamp(cam.z, ZMIN, ZMAX);
@@ -650,7 +653,7 @@ cv.addEventListener('pointerdown', e => {
       const w = screenToWorld(p.x, p.y), D = BUILDINGS[ghost.t];
       onGhost = w.x >= ghost.x * TS && w.x <= (ghost.x + D.w) * TS && w.y >= ghost.y * TS && w.y <= (ghost.y + D.h) * TS;
     }
-    drag = { sx: p.x, sy: p.y, cx: cam.x, cy: cam.y, moved: false, ghost: onGhost };
+    drag = { sx: p.x, sy: p.y, cx: cam.x, cy: cam.y, moved: false, ghost: onGhost, tol: e.pointerType === 'mouse' ? 6 : 14 };
   } else if (ptrs.size === 2) {
     const [a, b] = [...ptrs.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
@@ -670,7 +673,7 @@ cv.addEventListener('pointermove', e => {
     pinch.mx = mx; pinch.my = my; pinch.z = cam.z; pinch.d = d;
   } else if (drag) {
     const dx = p.x - drag.sx, dy = p.y - drag.sy;
-    if (Math.hypot(dx, dy) > 7) drag.moved = true;
+    if (Math.hypot(dx, dy) > drag.tol) drag.moved = true;
     if (!drag.moved) return;
     if (drag.ghost && ghost) {
       const w = screenToWorld(p.x, p.y), D = BUILDINGS[ghost.t];
@@ -715,15 +718,11 @@ function onTap(sx, sy) {
     ghost.x = Math.floor(w.x / TS - D.w / 2 + 0.5); ghost.y = Math.floor(w.y / TS - D.h / 2 + 0.5);
     updGhost(); return;
   }
-  const ex = hitExtras(w.x / TS, w.y / TS);
-  if (ex) {
-    if (ex.kind === 'visitor') { if (W.own) openModal('visitor', ex.ref.id); }
-    else if (ex.kind === 'chest') { openChest(ex.ref); renderHUD(); }
-    else if (ex.kind === 'cat') { toast(`🐱 ${ex.ref.name} ${ex.ref.nap ? 'está tirando uma soneca 💤' : 'ronrona feliz 💕'}`); addPart('heart', ex.ref.x, ex.ref.y - 0.4); }
-    return;
-  }
   const h = hitTest(w.x, w.y);
   if (!h) { selected = null; if (modal && !modal.static) closeModal(); return; }
+  if (h.kind === 'visitor') { if (W.own) openModal('visitor', h.ref.id); return; }
+  if (h.kind === 'chest') { openChest(h.ref); renderHUD(); return; }
+  if (h.kind === 'cat') { toast(`🐱 ${h.ref.name} ${h.ref.nap ? 'está tirando uma soneca 💤' : 'ronrona feliz 💕'}`); addPart('heart', h.ref.x, h.ref.y - 0.4); return; }
   if (h.kind === 'dog') { if (W.own) { petDog(); renderHUD(); } else toast('🐕 Au au!'); return; }
   if (h.kind === 'vill') {
     const v = h.ref;
@@ -749,6 +748,7 @@ function onTap(sx, sy) {
 // ======================================================
 let lastT = performance.now(), slowAcc = 0, saveIv = 0;
 function frame(ts) {
+  if (cv.clientHeight !== ch || cv.clientWidth !== cw) resize();
   let dt = (ts - lastT) / 1000; lastT = ts;
   if (S && W.own && dt > 5) {
     completeTimers();

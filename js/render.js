@@ -38,30 +38,11 @@ function drawWorld(ctx, cw, ch, t, dpr) {
   const x0 = Math.max(0, Math.floor(vx0 / TS) - 1), y0 = Math.max(0, Math.floor(vy0 / TS) - 1);
   const x1 = Math.min(MAP - 1, Math.ceil(vx1 / TS) + 1), y1 = Math.min(MAP - 1, Math.ceil(vy1 / TS) + 2);
 
-  // terreno
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const h = hash2(x, y, 7);
-    ctx.fillStyle = GRASS[Math.floor(h * GRASS.length)];
-    ctx.fillRect(x * TS, y * TS, TS + 0.5, TS + 0.5);
-  }
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const h = hash2(x, y, 13);
-    if (h < 0.14) {
-      const px = x * TS + hash2(x, y, 3) * 24 + 4, py = y * TS + hash2(x, y, 5) * 24 + 6;
-      ctx.strokeStyle = '#5f9e4d'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 2, py - 5); ctx.moveTo(px + 2, py); ctx.lineTo(px + 2, py - 6); ctx.moveTo(px + 4, py); ctx.lineTo(px + 6, py - 4); ctx.stroke();
-    } else if (h < 0.17) {
-      const px = x * TS + hash2(x, y, 9) * 24 + 4, py = y * TS + hash2(x, y, 11) * 24 + 4;
-      ctx.fillStyle = FLOWERS[Math.floor(hash2(x, y, 17) * FLOWERS.length)];
-      ctx.beginPath(); ctx.arc(px, py, 2, 0, 7); ctx.arc(px + 5, py + 3, 1.6, 0, 7); ctx.fill();
-    }
-  }
-  // praça de terra em volta do centro
+  // terreno (pedaços prontos em cache) e caminhos de terra
+  drawGroundHD(ctx, vx0, vy0, vx1, vy1, season);
   const c = wCentro();
-  ctx.fillStyle = 'rgba(196, 160, 110, .55)';
-  ctx.beginPath(); ctx.ellipse((c.x + 1.5) * TS, (c.y + 2) * TS, (3 + c.l * 0.15) * TS, (2.4 + c.l * 0.1) * TS, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(176, 140, 95, .35)';
-  ctx.beginPath(); ctx.ellipse((c.x + 1.5) * TS, (c.y + 2.2) * TS, 2 * TS, 1.5 * TS, 0, 0, 7); ctx.fill();
+  const pl = hdPathLayer(season);
+  ctx.drawImage(pl.c, pl.x0, pl.y0, pl.w, pl.h);
 
   // sombras das nuvens
   ctx.fillStyle = 'rgba(30, 60, 30, .07)';
@@ -71,6 +52,7 @@ function drawWorld(ctx, cw, ch, t, dpr) {
   const items = [];
   const inView = (x, y, m = 3) => x >= x0 - m && x <= x1 + m && y >= y0 - m && y <= y1 + m;
   for (const n of W.nodes) if (inView(n.x, n.y)) items.push({ y: n.y + 0.9, f: () => drawNode(ctx, n, t, season) });
+  for (const n of decoTrees(x0 - 1, y0 - 1, x1 + 1, y1 + 2)) items.push({ y: n.y + 0.9, f: () => drawNode(ctx, n, t, season) });
   for (const b of W.blds) {
     const D = BUILDINGS[b.t];
     const flat = b.l > 0 && (b.t === 'curral' || b.t === 'fazenda' || b.t === 'jardim');
@@ -147,6 +129,160 @@ function drawWorld(ctx, cw, ch, t, dpr) {
   }
 }
 
+// ---------- caminhos: da porta de cada construção até a praça ----------
+function pathLayout() {
+  const c = wCentro(), pcx = c.x + 1.5, pcy = c.y + 2.6, segs = [];
+  for (const b of W.blds) {
+    const D = BUILDINGS[b.t]; if (b.t === 'centro' || b.t === 'jardim' || b.l < 1) continue;
+    const dx = Math.round((b.x + D.w / 2) * 16) / 16, dy = b.y + D.h + 1 / 16, my = dy + 5 / 16;
+    const r = b.t === 'casa' || b.t === 'poco' ? 2 : 3;
+    segs.push([dx, dy, dx, my, r], [dx, my, pcx, my, 2], [pcx, my, pcx, pcy, 3]);
+  }
+  return { c, pcx, pcy, rx: 3 + c.l * 0.15, ry: 2.3 + c.l * 0.1, segs, tier: tierOf(c.l) };
+}
+function pathSigAll(season) {
+  let h = 7; for (const b of W.blds) h = (h * 31 + b.x * 131 + b.y * 17 + b.t.charCodeAt(1) * 7 + (b.l > 0 ? 3 : 0)) | 0;
+  const c = wCentro(); return `${season}:${h}:${c.x},${c.y},${c.l}:${W.blds.length}`;
+}
+const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+let hdPath = null;
+function hdPathLayer(season) {
+  const sig = pathSigAll(season);
+  if (hdPath && hdPath.sig === sig) return hdPath;
+  const L = pathLayout(), winter = season === 'inverno';
+  let x0 = L.pcx - L.rx - 1, x1 = L.pcx + L.rx + 1, y0 = L.pcy - L.ry - 1, y1 = L.pcy + L.ry + 1;
+  for (const s of L.segs) { x0 = Math.min(x0, s[0] - 1, s[2] - 1); x1 = Math.max(x1, s[0] + 1, s[2] + 1); y0 = Math.min(y0, s[1] - 1, s[3] - 1); y1 = Math.max(y1, s[1] + 1, s[3] + 1); }
+  const W0 = (x1 - x0) * TS, H0 = (y1 - y0) * TS, K = Math.min(1.5, 4096 / Math.max(W0, H0));
+  const cv2 = document.createElement('canvas'); cv2.width = Math.ceil(W0 * K); cv2.height = Math.ceil(H0 * K);
+  const g = cv2.getContext('2d'); g.scale(K, K); g.translate(-x0 * TS, -y0 * TS);
+  const col = winter ? { edge: '#9aa4bf', fill: '#cdd4e4', lite: '#e6ebf4', dot: '#a7b0c8' } : { edge: '#8f6a43', fill: '#c39a68', lite: '#d8b788', dot: '#9d784e' };
+  const plaza = (grow) => {
+    g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = i / 48 * Math.PI * 2, w = 1 + (hash2(i % 48, 3, 77) - 0.5) * 0.07;
+      const x = (L.pcx + Math.cos(a) * L.rx * w) * TS + Math.cos(a) * grow, y = (L.pcy + Math.sin(a) * L.ry * w) * TS + Math.sin(a) * grow;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.closePath();
+  };
+  const roads = (extra, color) => {
+    g.strokeStyle = color; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const s of L.segs) { g.lineWidth = Math.max(1, (s[4] * 2 + 1) * 2 + extra); g.beginPath(); g.moveTo(s[0] * TS, s[1] * TS); g.lineTo(s[2] * TS, s[3] * TS); g.stroke(); }
+  };
+  g.fillStyle = col.edge; plaza(3); g.fill(); roads(5, col.edge);
+  g.fillStyle = col.fill; plaza(0); g.fill(); roads(0, col.fill);
+  // pedrinhas e marcas na terra (só por cima do que já foi pintado)
+  g.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < (x1 - x0) * (y1 - y0) * 3; i++) {
+    const x = (x0 + hash2(i, 1, 91) * (x1 - x0)) * TS, y = (y0 + hash2(1, i, 92) * (y1 - y0)) * TS;
+    g.fillStyle = i % 3 ? col.dot : col.lite; g.beginPath(); g.ellipse(x, y, 1.6 + (i % 2), 1.1, 0, 0, 7); g.fill();
+  }
+  roads(-7, 'rgba(255,255,255,.06)');
+  // calçamento de pedras na praça (Centro nível 3+)
+  if (L.tier >= 1) {
+    g.save(); g.beginPath(); g.ellipse(L.pcx * TS, L.pcy * TS, L.rx * TS * 0.74, L.ry * TS * 0.74, 0, 0, 7); g.clip();
+    g.fillStyle = winter ? '#8a92aa' : '#857b6e'; g.fillRect((L.pcx - L.rx) * TS, (L.pcy - L.ry) * TS, L.rx * 2 * TS, L.ry * 2 * TS);
+    const SC = winter ? ['#d6dcea', '#c4cbdc', '#e4e8f2'] : L.tier >= 3 ? ['#e8dcc2', '#d8cab0', '#f2e8d4'] : ['#bdb3a3', '#ada392', '#cbc2b3'];
+    for (let r = 0, y = (L.pcy - L.ry) * TS; y < (L.pcy + L.ry) * TS; y += 8, r++) for (let x = (L.pcx - L.rx) * TS - (r % 2) * 6; x < (L.pcx + L.rx) * TS; x += 12) {
+      g.fillStyle = SC[Math.floor(hash2(Math.round(x), r, 5) * 3)]; rr(g, x + 0.8, y + 0.8, 10.4, 6.4, 2.5); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 2.5, y + 1.6, 6, 1);
+    }
+    g.restore();
+  }
+  g.globalCompositeOperation = 'source-over';
+  hdPath = { sig, c: cv2, x0: x0 * TS, y0: y0 * TS, w: W0, h: H0 };
+  return hdPath;
+}
+
+// ---------- chão: pedaços de 8x8 quadradinhos desenhados uma vez ----------
+const HD_GRASS = {
+  verao:     ['#5f9e4a', '#72b25a', '#84c26c', '#95cf79', '#a9dc8a'],
+  primavera: ['#5ca34c', '#6fb85c', '#82c86e', '#94d47e', '#ade490'],
+  outono:    ['#8a9a48', '#9cad55', '#adbc62', '#bdc872', '#cfd688'],
+  inverno:   ['#a9b8cf', '#c3cfe0', '#dbe3ee', '#e9eff6', '#f8fbff'],
+};
+const HDCH = 8 * TS, HD_CHUNKS = new Map();
+let hdChunkSeason = null;
+function hdChunk(cx, cy, season) {
+  const c2 = document.createElement('canvas'); c2.width = c2.height = HDCH;
+  const g = c2.getContext('2d'), G = HD_GRASS[season], winter = season === 'inverno';
+  g.fillStyle = G[2]; g.fillRect(0, 0, HDCH, HDCH);
+  // manchas suaves de tons diferentes (as dos vizinhos também, para não ter emenda)
+  for (let ny = cy - 1; ny <= cy + 1; ny++) for (let nx = cx - 1; nx <= cx + 1; nx++) for (let k = 0; k < 8; k++) {
+    const bx = (nx - cx) * HDCH + hash2(nx * 9 + k, ny, 301) * HDCH, by = (ny - cy) * HDCH + hash2(nx, ny * 9 + k, 302) * HDCH;
+    const r = 36 + hash2(nx + k * 3, ny - k, 303) * 80;
+    if (bx + r < 0 || by + r < 0 || bx - r > HDCH || by - r > HDCH) continue;
+    const tone = G[hash2(k, nx * 31 + ny, 304) < 0.5 ? 1 : 3];
+    const gr = g.createRadialGradient(bx, by, 0, bx, by, r);
+    gr.addColorStop(0, hexA(tone, 0.6)); gr.addColorStop(0.6, hexA(tone, 0.3)); gr.addColorStop(1, hexA(tone, 0));
+    g.fillStyle = gr; g.fillRect(bx - r, by - r, r * 2, r * 2);
+  }
+  const FL = season === 'primavera' ? ['#ffffff', '#ffc4dc', '#ff8fb1', '#fff08a', '#c8a8ff'] : season === 'outono' ? ['#ffb03a', '#e8602c', '#ffd84a'] : FLOWERS;
+  g.lineCap = 'round';
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+    const tx = cx * 8 + i, ty = cy * 8 + j, bx = i * TS, by = j * TS;
+    // tufos de capim
+    const nt = 2 + Math.floor(hash2(tx, ty, 31) * 3);
+    for (let k = 0; k < nt; k++) {
+      const x = bx + 4 + hash2(tx * 7 + k, ty, 32) * 24, y = by + 7 + hash2(tx, ty * 7 + k, 33) * 22;
+      g.lineWidth = 1.3; g.strokeStyle = winter ? '#9c9670' : G[0];
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 1, y - 3, x - 3, y - 6); g.moveTo(x + 1.5, y); g.lineTo(x + 1.8, y - 7); g.moveTo(x + 3, y); g.quadraticCurveTo(x + 4, y - 3, x + 6, y - 5); g.stroke();
+      if (!winter) { g.strokeStyle = G[4]; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + 1.6, y - 2); g.lineTo(x + 1.8, y - 6.5); g.stroke(); }
+    }
+    // flores
+    const fp = { verao: 0.2, primavera: 0.42, outono: 0.07, inverno: 0 }[season];
+    if (hash2(tx, ty, 41) < fp) {
+      const col = FL[Math.floor(hash2(tx, ty, 43) * FL.length)], nf = 1 + Math.floor(hash2(tx, ty, 42) * 3);
+      for (let k = 0; k < nf; k++) {
+        const x = bx + 6 + hash2(tx + k, ty, 44) * 20, y = by + 6 + hash2(tx, ty + k, 45) * 20;
+        g.strokeStyle = G[0]; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 4); g.stroke();
+        g.fillStyle = col; for (let p = 0; p < 5; p++) { const a = p * 1.2566; g.beginPath(); g.arc(x + Math.cos(a) * 1.8, y + Math.sin(a) * 1.8, 1.4, 0, 7); g.fill(); }
+        g.fillStyle = '#ffe066'; g.beginPath(); g.arc(x, y, 1, 0, 7); g.fill();
+      }
+    }
+    // pedrinhas
+    if (hash2(tx, ty, 51) < 0.09) {
+      const x = bx + 6 + hash2(tx, ty, 52) * 20, y = by + 6 + hash2(tx, ty, 53) * 20;
+      g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(x + 1, y + 2, 4, 1.6, 0, 0, 7); g.fill();
+      g.fillStyle = '#a9a6a0'; g.beginPath(); g.ellipse(x, y, 3.4, 2.4, 0, 0, 7); g.fill();
+      g.fillStyle = '#d2cfc8'; g.beginPath(); g.ellipse(x - 1, y - 0.8, 1.6, 1, 0, 0, 7); g.fill();
+    }
+    if (season === 'outono' && hash2(tx, ty, 61) < 0.45) for (let k = 0; k < 3; k++) {
+      const x = bx + hash2(tx + k, ty, 62) * 30, y = by + hash2(tx, ty + k, 63) * 30;
+      g.fillStyle = k % 2 ? '#d86a2a' : '#e8a032'; g.beginPath(); g.ellipse(x, y, 2.4, 1.2, hash2(k, tx, 64) * 3, 0, 7); g.fill();
+    }
+    if (winter && hash2(tx, ty, 71) < 0.25) { g.fillStyle = 'rgba(120,140,180,.18)'; g.beginPath(); g.ellipse(bx + 16, by + 18, 12, 4, 0, 0, 7); g.fill(); }
+  }
+  return c2;
+}
+function drawGroundHD(ctx, vx0, vy0, vx1, vy1, season) {
+  if (hdChunkSeason !== season) { HD_CHUNKS.clear(); hdChunkSeason = season; }
+  if (HD_CHUNKS.size > 220) HD_CHUNKS.clear();
+  const t0 = performance.now();
+  for (let cy = Math.floor(vy0 / HDCH); cy <= Math.floor(vy1 / HDCH); cy++) for (let cx = Math.floor(vx0 / HDCH); cx <= Math.floor(vx1 / HDCH); cx++) {
+    const key = cx + ',' + cy; let c2 = HD_CHUNKS.get(key);
+    if (!c2 && performance.now() - t0 < 12) { c2 = hdChunk(cx, cy, season); HD_CHUNKS.set(key, c2); }
+    if (c2) ctx.drawImage(c2, cx * HDCH, cy * HDCH, HDCH + 0.6, HDCH + 0.6);
+    else { ctx.fillStyle = HD_GRASS[season][2]; ctx.fillRect(cx * HDCH, cy * HDCH, HDCH + 0.6, HDCH + 0.6); }
+  }
+}
+
+// ---------- floresta de enfeite fora das terras (não dá para tocar) ----------
+let decoOcc = null;
+function vn01(x, y) { const ix = Math.floor(x / 6), iy = Math.floor(y / 6), fx = x / 6 - ix, fy = y / 6 - iy, a = hash2(ix, iy, 9), b = hash2(ix + 1, iy, 9), c = hash2(ix, iy + 1, 9), d = hash2(ix + 1, iy + 1, 9); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
+function decoTrees(x0, y0, x1, y1) {
+  if (!decoOcc || decoOcc.src !== W.nodes || decoOcc.n !== W.nodes.length) { decoOcc = new Set(W.nodes.map(n => n.x + ',' + n.y)); decoOcc.src = W.nodes; decoOcc.n = W.nodes.length; }
+  const R = wR(), out = [];
+  for (let y = Math.max(0, y0); y <= Math.min(MAP - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(MAP - 1, x1); x++) {
+    const d = Math.max(Math.abs(x + 0.5 - C0), Math.abs(y + 0.5 - C0));
+    if (d < R + 1.5) continue;
+    const dens = 0.1 + Math.min(0.22, (d - R) * 0.02) + (vn01(x, y) > 0.6 ? 0.25 : 0);
+    if (hash2(x, y, 707) > dens || decoOcc.has(x + ',' + y)) continue;
+    out.push({ t: 'arvore', x, y, a: NODES.arvore.a, r: 0, deco: true });
+  }
+  return out;
+}
+
 // ---------- utilidades de desenho ----------
 function shadow(ctx, x, y, rx, ry, a = 0.22) {
   ctx.fillStyle = `rgba(0,0,0,${a})`;
@@ -217,26 +353,59 @@ function drawNode(ctx, n, t, season) {
       ctx.fillStyle = '#6fb85c'; ctx.beginPath(); ctx.arc(px + 6, py + 2, 2.5, 0, 7); ctx.fill();
       return;
     }
-    const s = 0.75 + 0.25 * f, sway = Math.sin(t * 1.4 + n.x * 0.7 + n.y) * 1.4, pine = hash2(n.x, n.y, 21) > 0.62;
-    shadow(ctx, px + 3, py + 9, 13 * s, 5 * s);
-    ctx.fillStyle = '#7a5230'; ctx.fillRect(px - 3, py - 2, 6, 12);
+    const s = (0.75 + 0.25 * f) * (0.9 + hash2(n.x, n.y, 25) * 0.25), sway = Math.sin(t * 1.4 + n.x * 0.7 + n.y) * 1.4, pine = hash2(n.x, n.y, 21) > 0.62;
+    const jx = (hash2(n.x, n.y, 26) - 0.5) * 6;
+    const X = px + jx;
+    shadow(ctx, X + 4, py + 9, 15 * s, 5.5 * s, 0.25);
+    // tronco com luz de um lado
+    ctx.fillStyle = '#5e3d22'; ctx.beginPath(); ctx.moveTo(X - 4, py + 10); ctx.lineTo(X - 2.6, py - 4); ctx.lineTo(X + 2.6, py - 4); ctx.lineTo(X + 4, py + 10); ctx.fill();
+    ctx.fillStyle = '#8a5a32'; ctx.fillRect(X - 2.2, py - 3, 2.4, 12);
+    ctx.fillStyle = '#4a2f1a'; ctx.fillRect(X + 1.2, py - 3, 1.2, 12);
     if (pine) {
-      const cols = ['#2f6e3a', '#3a8045', '#46924f'];
-      for (let i = 0; i < 3; i++) {
-        const w = (14 - i * 3.5) * s, yb = py + 2 - i * 8 * s;
-        ctx.fillStyle = cols[i];
-        ctx.beginPath(); ctx.moveTo(px - w + sway * i * 0.4, yb); ctx.lineTo(px + w + sway * i * 0.4, yb); ctx.lineTo(px + sway * (i + 1) * 0.5, yb - 14 * s); ctx.fill();
-        if (season === 'inverno') { ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.moveTo(px - w * 0.35 + sway * i * 0.45, yb - 9 * s); ctx.lineTo(px + w * 0.35 + sway * i * 0.45, yb - 9 * s); ctx.lineTo(px + sway * (i + 1) * 0.5, yb - 14 * s); ctx.fill(); }
+      const cols = season === 'inverno' ? ['#24563a', '#2c6644', '#36764e'] : ['#245a34', '#2f6e3e', '#3c8448'];
+      for (let i = 0; i < 4; i++) {
+        const w = (15 - i * 3.2) * s, yb = py + 3 - i * 7.5 * s, hx = X + sway * (i + 1) * 0.35;
+        ctx.fillStyle = '#163a24';
+        ctx.beginPath(); ctx.moveTo(X - w - 1.5 + sway * i * 0.3, yb + 1.5); ctx.lineTo(X + w + 1.5 + sway * i * 0.3, yb + 1.5); ctx.lineTo(hx, yb - 15 * s - 1.5); ctx.fill();
+        ctx.fillStyle = cols[1];
+        ctx.beginPath(); ctx.moveTo(X - w + sway * i * 0.3, yb); ctx.lineTo(X + w + sway * i * 0.3, yb); ctx.lineTo(hx, yb - 15 * s); ctx.fill();
+        ctx.fillStyle = cols[2];
+        ctx.beginPath(); ctx.moveTo(X - w + sway * i * 0.3, yb); ctx.lineTo(X - w * 0.1 + sway * i * 0.3, yb - 1); ctx.lineTo(hx, yb - 15 * s); ctx.fill();
+        ctx.fillStyle = cols[0];
+        ctx.beginPath(); ctx.moveTo(X + w * 0.35 + sway * i * 0.3, yb); ctx.lineTo(X + w + sway * i * 0.3, yb); ctx.lineTo(hx, yb - 15 * s); ctx.fill();
+        if (season === 'inverno') { ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.moveTo(hx - w * 0.45, yb - 8 * s); ctx.quadraticCurveTo(hx, yb - 6.5 * s, hx + w * 0.4, yb - 8 * s); ctx.lineTo(hx, yb - 15 * s); ctx.fill(); }
       }
+    } else if (season === 'inverno') {
+      // galhos sem folhas com neve
+      ctx.strokeStyle = '#6a4a2e'; ctx.lineCap = 'round';
+      const br = (x, y, a, l, d) => {
+        if (d > 3) return;
+        const x2 = x + Math.cos(a) * l, y2 = y - Math.sin(a) * l;
+        ctx.lineWidth = 3.2 - d * 0.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(x2, y2 - 1, 2.4 - d * 0.4, 1.2, 0, 0, 7); ctx.fill();
+        br(x2, y2, a + 0.55, l * 0.68, d + 1); br(x2, y2, a - 0.5, l * 0.64, d + 1);
+      };
+      br(X, py - 3, Math.PI / 2 + sway * 0.02, 12 * s, 0);
     } else {
-      const TC = season === 'outono' ? (hash2(n.x, n.y, 31) > 0.5 ? ['#c4692c', '#d98236', '#eba04a'] : ['#b8862a', '#cf9e36', '#e2b94a'])
-        : season === 'inverno' ? ['#4f7f4c', '#5c8e57', '#6f9e68'] : ['#3e8a3a', '#4c9d43', '#62b552'];
-      ctx.fillStyle = TC[0]; ctx.beginPath(); ctx.arc(px + sway, py - 10 * s, 13 * s, 0, 7); ctx.fill();
-      ctx.fillStyle = TC[1]; ctx.beginPath(); ctx.arc(px - 6 * s + sway, py - 8 * s, 9 * s, 0, 7); ctx.arc(px + 6 * s + sway, py - 9 * s, 9 * s, 0, 7); ctx.fill();
-      ctx.fillStyle = TC[2]; ctx.beginPath(); ctx.arc(px - 3 * s + sway, py - 16 * s, 6 * s, 0, 7); ctx.fill();
-      if (season === 'inverno') { ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.ellipse(px - 2 * s + sway, py - 19 * s, 8 * s, 3.5 * s, 0, 0, 7); ctx.ellipse(px + 7 * s + sway, py - 14 * s, 4 * s, 2 * s, 0, 0, 7); ctx.fill(); }
-      if (season === 'primavera' && hash2(n.x, n.y, 4) > 0.45) for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#ffc4dc' : '#fff0f6'; ctx.beginPath(); ctx.arc(px + (hash2(n.x + i, n.y, 41) - 0.5) * 22 * s + sway, py - 10 * s + (hash2(n.x, n.y + i, 43) - 0.6) * 18 * s, 2, 0, 7); ctx.fill(); }
-      if (hash2(n.x, n.y, 4) > 0.75) { ctx.fillStyle = '#e8463c'; ctx.beginPath(); ctx.arc(px + 5 + sway, py - 8, 2, 0, 7); ctx.arc(px - 6 + sway, py - 13, 2, 0, 7); ctx.fill(); }
+      const TC = season === 'outono' ? (hash2(n.x, n.y, 31) > 0.5 ? ['#7a3618', '#c4692c', '#d98236', '#f2b056'] : ['#6e4e14', '#b8862a', '#cf9e36', '#ecc860'])
+        : season === 'primavera' ? ['#24603a', '#46a046', '#5cb652', '#90d470'] : ['#1f5a32', '#3e8a3a', '#4f9e44', '#7cc25a'];
+      const B = [[0, -10, 13], [-8, -6, 9], [8, -7, 9], [-5, -16, 8], [5, -16, 8], [0, -4, 10]];
+      if (hash2(n.x, n.y, 27) > 0.5) B.push([-11, -10, 6]); else B.push([11, -11, 6]);
+      ctx.fillStyle = '#163a22';
+      ctx.beginPath(); for (const [dx, dy, r] of B) { ctx.moveTo(X + dx * s + sway + r * s + 1.6, py + dy * s); ctx.arc(X + dx * s + sway, py + dy * s, r * s + 1.6, 0, 7); } ctx.fill();
+      ctx.fillStyle = TC[1];
+      ctx.beginPath(); for (const [dx, dy, r] of B) { ctx.moveTo(X + dx * s + sway + r * s, py + dy * s); ctx.arc(X + dx * s + sway, py + dy * s, r * s, 0, 7); } ctx.fill();
+      ctx.fillStyle = TC[2];
+      ctx.beginPath(); for (const [dx, dy, r] of B) { const cx = X + dx * s + sway - r * s * 0.22, cy = py + dy * s - r * s * 0.25; ctx.moveTo(cx + r * s * 0.72, cy); ctx.arc(cx, cy, r * s * 0.72, 0, 7); } ctx.fill();
+      ctx.fillStyle = TC[3];
+      ctx.beginPath(); for (const [dx, dy, r] of B) { const cx = X + dx * s + sway - r * s * 0.4, cy = py + dy * s - r * s * 0.45; ctx.moveTo(cx + r * s * 0.32, cy); ctx.arc(cx, cy, r * s * 0.32, 0, 7); } ctx.fill();
+      ctx.fillStyle = hexA(TC[0], 0.35);
+      ctx.beginPath(); ctx.ellipse(X + sway, py - 2 * s, 12 * s, 4 * s, 0, 0, Math.PI); ctx.fill();
+      if (season === 'primavera' && hash2(n.x, n.y, 4) > 0.4) for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? '#ffc4dc' : '#fff0f6'; ctx.beginPath(); ctx.arc(X + (hash2(n.x + i, n.y, 41) - 0.5) * 24 * s + sway, py - 10 * s + (hash2(n.x, n.y + i, 43) - 0.6) * 18 * s, 1.9, 0, 7); ctx.fill(); }
+      if (hash2(n.x, n.y, 4) > 0.75 && season !== 'primavera') for (let i = 0; i < 4; i++) {
+        const ax = X + (hash2(i, n.x, 8) - 0.5) * 20 * s + sway, ay = py - 8 * s + (hash2(n.y, i, 9) - 0.5) * 12 * s;
+        ctx.fillStyle = '#c8302e'; ctx.beginPath(); ctx.arc(ax, ay, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = '#ff8a70'; ctx.fillRect(ax - 1.2, ay - 1.2, 1, 1);
+      }
     }
   } else if (n.t === 'arbusto') {
     shadow(ctx, px, py + 7, 11, 4);
@@ -1049,20 +1218,33 @@ function drawPart(ctx, p) {
 }
 
 // ---------- toque no mapa ----------
-function hitTest(wx, wy) {
-  const tx = wx / TS, ty = wy / TS;
-  if (W.dog && Math.hypot(W.dog.x - tx, W.dog.y - 0.3 - ty) < 0.55) return { kind: 'dog' };
-  let best = null, bd = 0.6;
-  for (const v of W.vill) { if (v.away) continue; const d = Math.hypot(v.x - tx, v.y - 0.4 - ty); if (d < bd) { bd = d; best = v; } }
-  if (best) return { kind: 'vill', ref: best };
-  const hits = W.blds.filter(b => {
-    const D = BUILDINGS[b.t], top = b.t === 'torre' ? 1.5 : b.t === 'coreto' ? 0.6 : 0.35;
-    return tx >= b.x && tx <= b.x + D.w && ty >= b.y - D.h * top && ty <= b.y + D.h;
-  }).sort((a, b) => (b.y + BUILDINGS[b.t].h) - (a.y + BUILDINGS[a.t].h));
-  if (hits.length) return { kind: 'bld', ref: hits[0] };
-  const n = W.nodes.find(n => tx >= n.x - 0.1 && tx <= n.x + 1.1 && ty >= n.y - 0.5 && ty <= n.y + 1.1);
-  if (n) return { kind: 'node', ref: n };
-  return null;
+// Quanto o desenho de cada construção sobe acima da sua base (em quadradinhos)
+const BLD_TOP = { casa: 0.75, centro: 1.7, fazenda: 0.15, serraria: 0.55, moinho: 1.8, mina: 0.35, jardim: 0.15, armazem: 0.75, poco: 0.9, curral: 0.6, mercado: 0.6, ferraria: 1.1, torre: 3.9, coreto: 1.7, estatua: 1.7 };
+// Toque: pega o que está desenhado POR CIMA no ponto tocado (o mesmo que o olho vê).
+// Cada coisa tem uma caixa do tamanho do seu desenho; ganha a que está mais à frente.
+function hitTest(wx, wy, pad = 0) {
+  const tx = wx / TS, ty = wy / TS, px = GFX === 'pixel';
+  let best = null, bz = -Infinity;
+  const test = (x0, y0, x1, y1, z, hit) => {
+    if (tx >= x0 - pad && tx <= x1 + pad && ty >= y0 - pad && ty <= y1 + pad && z > bz) { bz = z; best = hit; }
+  };
+  for (const b of W.blds) {
+    const D = BUILDINGS[b.t], flat = b.l > 0 && (b.t === 'fazenda' || b.t === 'curral' || b.t === 'jardim');
+    test(b.x, b.y - (BLD_TOP[b.t] || 0.6), b.x + D.w, b.y + D.h, flat ? b.y + 0.2 : b.y + D.h, { kind: 'bld', ref: b });
+  }
+  for (const n of W.nodes) {
+    const tree = n.t === 'arvore' && n.a > 0;
+    test(n.x - (tree ? 0.15 : 0.05), n.y - (tree ? (px ? 1.75 : 0.7) : 0.35), n.x + (tree ? 1.15 : 1.05), n.y + 1.1, n.y + 0.9, { kind: 'node', ref: n });
+  }
+  // gente e bichos: caixas um pouco maiores que o desenho, para o dedo acertar
+  const tall = px ? 1.2 : 0.95;
+  for (const v of W.vill) if (!v.away) test(v.x - 0.42, v.y - tall, v.x + 0.42, v.y + 0.15, v.y + 0.01, { kind: 'vill', ref: v });
+  for (const v of W.visitors) test(v.x - 0.45, v.y - (v.kind === 'fada' ? 1.5 : tall + 0.1), v.x + 0.45, v.y + 0.2, v.y + 0.02, { kind: 'visitor', ref: v });
+  if (W.own && S) S.chests.forEach((c, i) => test(c.x - 0.5, c.y - 0.75, c.x + 0.5, c.y + 0.25, c.y + 0.03, { kind: 'chest', ref: i }));
+  for (const k of W.cats) test(k.x - 0.45, k.y - 0.6, k.x + 0.45, k.y + 0.2, k.y + 0.02, { kind: 'cat', ref: k });
+  if (W.dog) test(W.dog.x - 0.5, W.dog.y - 0.75, W.dog.x + 0.5, W.dog.y + 0.2, W.dog.y + 0.02, { kind: 'dog' });
+  if (!best && !pad) return hitTest(wx, wy, 0.3); // errou por pouco? aceita o mais perto da borda
+  return best;
 }
 
 // ======================================================
