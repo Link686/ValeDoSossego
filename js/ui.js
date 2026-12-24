@@ -122,9 +122,21 @@ function effectText(t, L) {
 const perHour = k => Math.round(offlineRate(k) * 3600);
 
 const MODALS = {
-  build() {
+  build(tab) {
     const c = cLv();
-    const list = Object.keys(BUILDINGS).filter(t => t !== 'centro').map(t => {
+    const tabs = `<div class="tabs"><button class="tabb ${tab !== 'deco' ? 'sel' : ''}" data-a="buildTab" data-v="">🏠 Construções</button><button class="tabb ${tab === 'deco' ? 'sel' : ''}" data-a="buildTab" data-v="deco">🌸 Decoração</button></div>`;
+    if (tab === 'deco') {
+      const groups = DECO_GROUPS.map(([g, title]) => {
+        const items = Object.keys(DECOS).filter(t => DECOS[t].g === g).map(t => {
+          const D = BUILDINGS[t], locked = S.level < D.lv, why = buildBlock(t), w = D.w * D.h > 1 ? ` · ${D.w}×${D.h}` : '';
+          return `<button class="dcard ${locked ? 'locked' : why ? 'off' : ''}" data-a="place" data-v="${t}" ${locked ? 'disabled' : ''} title="${esc(D.n)}">
+            <span class="de">${D.e}</span><b>${D.n}</b><small>${locked ? `🔒 nível ${D.lv}` : `${costChips(bldCost(t, 1))}`}</small><small class="muted">${countType(t)}/${D.max(c)}${w} · ✨${D.deco}</small></button>`;
+        }).join('');
+        return `<h4>${title}</h4><div class="dgrid">${items}</div>`;
+      }).join('');
+      return `<h3>🌸 Decoração</h3>${tabs}<p class="center"><small>Ficam prontas na hora e não ocupam construtores. Toque numa para colocar quantas quiser. Depois é só tocar nela para mover ou guardar.</small></p>${groups}`;
+    }
+    const list = Object.keys(BUILDINGS).filter(t => t !== 'centro' && !isDeco(t)).map(t => {
       const D = BUILDINGS[t], locked = S.level < D.lv, why = buildBlock(t);
       return `<div class="card brow ${locked ? 'locked' : ''}">
         <span class="be">${D.e}</span>
@@ -135,11 +147,17 @@ const MODALS = {
         </div>
         <button class="btn ${why ? '' : 'go'}" data-a="place" data-v="${t}" ${locked ? 'disabled' : ''}>Construir</button></div>`;
     }).join('');
-    return `<h3>🔨 Construir</h3><p class="center"><small>👷 Construtores: ${builders() - inConstruction().length}/${builders()} livres · 💡 ${TIPS[S.tipI % TIPS.length]}</small></p>${list}`;
+    return `<h3>🔨 Construir</h3>${tabs}<p class="center"><small>👷 Construtores: ${builders() - inConstruction().length}/${builders()} livres · 💡 ${TIPS[S.tipI % TIPS.length]}</small></p>${list}`;
   },
   bld(id) {
     const b = bldById(id); if (!b) { setTimeout(closeModal); return ''; }
     const D = BUILDINGS[b.t];
+    if (isDeco(b.t)) {
+      return `<h3>${D.e} ${D.n}</h3><p class="center"><small>${D.d} · ✨ +${D.deco} de beleza</small></p>
+        <div class="actions center"><button class="btn go" data-a="move" data-v="${b.id}">✋ Mover</button><button class="btn" data-a="place" data-v="${b.t}">➕ Colocar outro</button>
+        <button class="btn" data-a="cust" data-k="fl" data-v="${b.id}">↔️ Virar</button><button class="btn danger" data-a="removeDeco" data-v="${b.id}">📦 Guardar</button></div>
+        <p class="center"><small>Guardar devolve metade do custo.</small></p>`;
+    }
     let h = `<h3>${D.e} ${D.n} ${b.l ? `<span class="tag">Nível ${b.l}</span>` : ''}</h3><p class="center"><small>${D.d}</small></p>`;
     if (b.up) {
       h += `<div class="card"><b>${b.l ? `Melhorando para o nível ${b.l + 1}` : 'Em construção'}</b> 👷
@@ -155,6 +173,7 @@ const MODALS = {
         <div class="actions"><button class="btn ${why ? '' : 'go'}" data-a="upgrade" data-v="${b.id}" ${maxed ? 'disabled' : ''}>⬆️ Melhorar</button>
         <button class="btn" data-a="move" data-v="${b.id}">✋ Mover</button></div></div>`;
     }
+    if (b.l && custOk(b.t)) h += custSection(b);
     return h;
   },
   node(i) {
@@ -200,7 +219,7 @@ const MODALS = {
       <div class="actions center"><button class="btn go" data-a="expand" ${S.level < lvl ? 'disabled' : ''}>🗺️ Expandir</button></div>`}`;
   },
   levelUp({ l, r }) {
-    const blds = Object.keys(BUILDINGS).filter(t => BUILDINGS[t].lv === l).map(t => `${BUILDINGS[t].e} ${BUILDINGS[t].n}`);
+    const blds = Object.keys(BUILDINGS).filter(t => BUILDINGS[t].lv === l && !isDeco(t)).map(t => `${BUILDINGS[t].e} ${BUILDINGS[t].n}`);
     if (l % 2 === 0) blds.push(`🏰 Centro da Vila até o nível ${1 + l / 2}`);
     return `<div class="celebrate"><div class="big">🎉</div><h3>Nível ${l}!</h3><p>Você ganhou ${rewardText(r)}</p>
       ${blds.length ? `<p><b>Novidades:</b><br>${blds.join('<br>')}</p>` : ''}<button class="btn go" data-a="close">Oba!</button></div>`;
@@ -385,6 +404,17 @@ const MODALS = {
       <button class="btn" data-a="pasteSave">♻️ Colar backup da minha vila</button></div>`;
   },
 };
+let custOpen = false;
+function custSection(b) {
+  const T = tierOf(b.l), sw = (k, list, cur) => list.map((c, i) => `<button class="sw ${cur === i ? 'sel' : ''}" style="background:${c}" data-a="cust" data-k="${k}" data-v="${b.id}" data-i="${i}" title="Cor ${i + 1}"></button>`).join('');
+  const looks = LOOK_N.slice(0, T + 1).map((n, i) => `<button class="btn small ${(b.vt ?? T) === i ? 'go' : ''}" data-a="cust" data-k="vt" data-v="${b.id}" data-i="${i === T ? -1 : i}">${n}</button>`).join('');
+  if (!custOpen) return `<div class="actions center"><button class="btn" data-a="custToggle">🎨 Personalizar cores e visual</button></div>`;
+  return `<div class="card cust"><div class="row"><b>🎨 Personalizar</b> <small>(grátis)</small><button class="btn small" data-a="custToggle">Fechar</button></div>
+    <div class="custrow"><small>Telhado</small><div class="sws"><button class="sw def ${b.cr == null ? 'sel' : ''}" data-a="cust" data-k="cr" data-v="${b.id}" data-i="-1" title="Original">↺</button>${sw('cr', ROOF_OPTS, b.cr)}</div></div>
+    <div class="custrow"><small>Paredes</small><div class="sws"><button class="sw def ${b.cw == null ? 'sel' : ''}" data-a="cust" data-k="cw" data-v="${b.id}" data-i="-1" title="Original">↺</button>${sw('cw', WALL_OPTS, b.cw)}</div></div>
+    ${T > 0 ? `<div class="custrow"><small>Aparência</small><div class="actions">${looks}</div></div><small class="muted">Escolha um visual de nível mais baixo, se gostar mais. Os bônus continuam os do nível ${b.l}.</small>` : ''}
+    <div class="actions"><button class="btn small ${b.fl ? 'go' : ''}" data-a="cust" data-k="fl" data-v="${b.id}">↔️ Virar para o outro lado</button><button class="btn small" data-a="cust" data-k="reset" data-v="${b.id}">↺ Voltar ao original</button></div></div>`;
+}
 const STATIC_MODALS = new Set(['config', 'start', 'amigos', 'presente', 'giftOpen', 'openInApp', 'pastedLink']);
 
 function typeSection(b) {
@@ -498,8 +528,16 @@ const ACTIONS = {
   placeOk: () => {
     if (!ghost) return;
     const ok = ghost.node ? moveNode(ghost.node, ghost.x, ghost.y) : ghost.moveId ? moveBld(bldById(ghost.moveId), ghost.x, ghost.y) : buildAt(ghost.t, ghost.x, ghost.y);
-    if (ok) { assignBuilders(); endPlacing(); }
+    if (!ok) return;
+    assignBuilders();
+    // decoração: continua colocando outra igual até tocar no ✕
+    if (!ghost.node && !ghost.moveId && isDeco(ghost.t) && !buildBlock(ghost.t)) { updGhost(); $('#placeHint').textContent = '✅ Colocado! Arraste para pôr outro, ou toque em ✕ para terminar'; return; }
+    endPlacing();
   },
+  buildTab: v => openModal('build', v || null),
+  removeDeco: v => { removeDeco(bldById(+v)); selected = null; closeModal(); },
+  cust: (v, el) => { const b = bldById(+v); setCust(b, el.dataset.k, el.dataset.i != null ? +el.dataset.i : null); save(); if (modal && modal.name === 'bld') renderModal(true); },
+  custToggle: () => { custOpen = !custOpen; renderModal(true); },
   placeCancel: endPlacing,
   move: v => startPlacing(bldById(+v).t, +v),
   moveNode: v => startMoveNode(+v),

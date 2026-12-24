@@ -133,7 +133,7 @@ function drawWorld(ctx, cw, ch, t, dpr) {
 function pathLayout() {
   const c = wCentro(), pcx = c.x + 1.5, pcy = c.y + 2.6, segs = [];
   for (const b of W.blds) {
-    const D = BUILDINGS[b.t]; if (b.t === 'centro' || b.t === 'jardim' || b.l < 1) continue;
+    const D = BUILDINGS[b.t]; if (b.t === 'centro' || b.t === 'jardim' || b.l < 1 || D.cat === 'deco') continue;
     const dx = Math.round((b.x + D.w / 2) * 16) / 16, dy = b.y + D.h + 1 / 16, my = dy + 5 / 16;
     const r = b.t === 'casa' || b.t === 'poco' ? 2 : 3;
     segs.push([dx, dy, dx, my, r], [dx, my, pcx, my, 2], [pcx, my, pcx, pcy, 3]);
@@ -141,8 +141,8 @@ function pathLayout() {
   return { c, pcx, pcy, rx: 3 + c.l * 0.15, ry: 2.3 + c.l * 0.1, segs, tier: tierOf(c.l) };
 }
 function pathSigAll(season) {
-  let h = 7; for (const b of W.blds) h = (h * 31 + b.x * 131 + b.y * 17 + b.t.charCodeAt(1) * 7 + (b.l > 0 ? 3 : 0)) | 0;
-  const c = wCentro(); return `${season}:${h}:${c.x},${c.y},${c.l}:${W.blds.length}`;
+  let h = 7; for (const b of W.blds) if (!isDeco(b.t)) h = (h * 31 + b.x * 131 + b.y * 17 + b.t.charCodeAt(1) * 7 + (b.l > 0 ? 3 : 0)) | 0;
+  const c = wCentro(); return `${season}:${h}:${c.x},${c.y},${c.l}`;
 }
 const hexA = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
 let hdPath = null;
@@ -448,12 +448,18 @@ function drawNode(ctx, n, t, season) {
 // ---------- construções ----------
 function bldBox(b) { const D = BUILDINGS[b.t]; return { px: b.x * TS, py: b.y * TS, pw: D.w * TS, ph: D.h * TS, D }; }
 
+let CUST_R = null, CUST_W = null; // cores escolhidas pelo jogador para a construção sendo desenhada
 function drawBld(ctx, b, t) {
   const { px, py, pw, ph } = bldBox(b);
   if (b.l === 0) { drawSite(ctx, b, t); return; }
-  drawBldShape(ctx, b.t, b.l, px, py, pw, ph, t, b);
+  CUST_R = b.cr != null ? ROOF_OPTS[b.cr] : null; CUST_W = b.cw != null ? WALL_OPTS[b.cw] : null;
+  const nl = lights.length;
+  if (b.fl) { ctx.save(); ctx.translate(2 * px + pw, 0); ctx.scale(-1, 1); }
+  drawBldShape(ctx, b.t, visLevel(b), px, py, pw, ph, t, b);
+  if (b.fl) { ctx.restore(); for (let i = nl; i < lights.length; i++) lights[i] = { ...lights[i], x: 2 * px + pw - lights[i].x }; }
+  CUST_R = CUST_W = null;
   if (b.up) drawUpgradeOverlay(ctx, b, t);
-  if (W.own && cam.z >= 0.6 && b.t !== 'jardim') {
+  if (W.own && cam.z >= 0.6 && b.t !== 'jardim' && !isDeco(b.t)) {
     const bx = px + pw - 8, by = py - (b.t === 'torre' ? ph * 0.95 : b.t === 'capela' ? ph * 0.9 : b.t === 'moinho' ? ph * 0.3 : ph * 0.14);
     uiLayer(ctx, ctx => {
       ctx.font = `bold 8px ${uiFont()}`;
@@ -472,6 +478,7 @@ const GOLD = '#e2b007';
 
 // telhado de quatro águas visto de cima/frente, com telhas
 function hipRoof(ctx, x, y, w, h, color, trim) {
+  color = CUST_R || color;
   const o = 4, r = Math.min(w * 0.22, h * 0.55), ry = y + h * 0.32;
   ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(x, y + h, w, 4);
   ctx.fillStyle = shade(color, 1.22);
@@ -514,6 +521,7 @@ function bricks(ctx, x, y, w, h, base, brick, bw = 6, bh = 3.5) {
 }
 // parede da frente: madeira (0), pedra+reboco (1), enxaimel (2), enxaimel nobre (3)
 function wallFace(ctx, x, y, w, h, tier, base) {
+  base = CUST_W || base;
   const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, shade(base, 1.05)); g.addColorStop(1, shade(base, 0.86));
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   if (tier === 0) {
@@ -620,6 +628,7 @@ function heartPath(ctx, x, y, s) {
   ctx.closePath();
 }
 function cone(ctx, x, y, w, hgt, color) {
+  color = CUST_R || color;
   const g = ctx.createLinearGradient(x, 0, x + w, 0);
   g.addColorStop(0, shade(color, 0.75)); g.addColorStop(0.45, shade(color, 1.15)); g.addColorStop(1, shade(color, 0.7));
   ctx.fillStyle = g;
@@ -647,6 +656,7 @@ function tower(ctx, x, y, w, h, roofC, tier, t, flagC) {
 }
 
 function drawBldShape(ctx, type, L, px, py, pw, ph, t, b) {
+  if (isDeco(type)) { drawDecoHD(ctx, type, px, py, pw, ph, t, b); return; }
   const tier = tierOf(L), wallC = WALL_C[tier], roofC = ROOF_C[tier], trim = tier >= 3 ? GOLD : null;
   shadow(ctx, px + pw / 2 + 5, py + ph - 3, pw * 0.56, ph * 0.17);
   switch (type) {
@@ -1041,7 +1051,7 @@ function drawBldShape(ctx, type, L, px, py, pw, ph, t, b) {
       if (tier >= 1) bricks(ctx, wx, wy, ww, wh, '#c9c1b2', '#e0d9cb', 7, 3.5); else wallFace(ctx, wx, wy, ww, wh, 0, '#e6dcc6');
       ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.strokeRect(wx + 0.5, wy + 0.5, ww - 1, wh - 1);
       // telhado de duas águas
-      const R = tier >= 3 ? '#2f62a8' : tier >= 1 ? '#a83232' : '#8f5634';
+      const R = CUST_R || (tier >= 3 ? '#2f62a8' : tier >= 1 ? '#a83232' : '#8f5634');
       ctx.fillStyle = shade(R, 0.8); ctx.beginPath(); ctx.moveTo(wx - 5, wy + 2); ctx.lineTo(px + pw / 2, wy - 18); ctx.lineTo(wx + ww + 5, wy + 2); ctx.closePath(); ctx.fill();
       ctx.fillStyle = shade(R, 1.1); ctx.beginPath(); ctx.moveTo(wx - 5, wy + 2); ctx.lineTo(px + pw / 2, wy - 18); ctx.lineTo(px + pw / 2, wy + 2); ctx.closePath(); ctx.fill();
       // torre do sino

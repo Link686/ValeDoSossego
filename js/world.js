@@ -194,7 +194,7 @@ const carryCap = () => 10 + 3 * techLv('mochila');
 const walkSpeed = () => 1.8 * (1 + 0.08 * techLv('botas')) * seasonWalk();
 const idleCount = () => S.pop - RES_KEYS.reduce((a, k) => a + S.jobs[k], 0) - expAway();
 const orderSlots = () => Math.min(6, 2 + maxLvType('mercado'));
-const villageLevelOf = blds => blds.reduce((a, b) => a + (Array.isArray(b) ? b[3] : b.l), 0) - START_BLDS.length + 1;
+const villageLevelOf = blds => blds.reduce((a, b) => a + (isDeco(Array.isArray(b) ? b[0] : b.t) ? 0 : Array.isArray(b) ? b[3] : b.l), 0) - START_BLDS.length + 1;
 const villageLevel = () => villageLevelOf(S.blds);
 function villageTitle(vl) { let t = VILLAGE_TITLES[0][1]; for (const [n, name] of VILLAGE_TITLES) if (vl >= n) t = name; return t; }
 const DROP_BONUS = { comida: 'moinho', madeira: 'serraria', pedra: 'mina', ferro: 'mina', ouro: 'mina' };
@@ -215,7 +215,7 @@ function inTerritory(x, y, w = 1, h = 1, R = S.R) {
 
 // ---------- custos ----------
 // cada cópia nova do mesmo tipo custa 50% a mais (a 1ª casa é barata, a 6ª nem tanto)
-const repeatMult = t => (t === 'centro' ? 1 : Math.pow(1 + 0.5 * countType(t), 1.5));
+const repeatMult = t => (t === 'centro' || isDeco(t) ? 1 : Math.pow(1 + 0.5 * countType(t), 1.5));
 function bldCost(t, L) {
   const D = BUILDINGS[t], m = Math.pow(L, 1.9) * (L === 1 ? repeatMult(t) : 1), c = {};
   for (const k in D.cost) c[k] = Math.round(D.cost[k] * m);
@@ -315,7 +315,7 @@ function buildBlock(t) {
   if (S.level < D.lv) return `Libera no nível ${D.lv}`;
   if (t === 'coreto' && !S.partner) return 'Escolha seu par em 👥 Amigos primeiro 💑';
   if (countType(t) >= D.max(cLv())) return `Limite atingido (${D.max(cLv())}). Melhore o Centro da Vila`;
-  if (inConstruction().length >= builders()) return 'Construtores ocupados 👷';
+  if (!isDeco(t) && inConstruction().length >= builders()) return 'Construtores ocupados 👷';
   if (!has(bldCost(t, 1))) return 'Recursos insuficientes';
   return null;
 }
@@ -323,6 +323,11 @@ function buildAt(t, x, y) {
   const why = buildBlock(t) || placeBlock(t, x, y);
   if (why) { toast(why, 'bad'); return false; }
   pay(bldCost(t, 1));
+  if (isDeco(t)) { // decoração fica pronta na hora
+    S.blds.push({ id: S.nextId++, t, x, y, l: 1, up: null }); touchWorld(); gainXP(1);
+    S.stats.decos = (S.stats.decos || 0) + 1;
+    return true;
+  }
   const dur = bldTime(t, 1);
   S.blds.push({ id: S.nextId++, t, x, y, l: 0, up: { s: now(), e: now() + dur, xp: 10 } });
   touchWorld();
@@ -363,6 +368,22 @@ function moveNode(n, x, y) {
   n.x = x; n.y = y; touchWorld();
   toast('🌳 Árvore replantada ✅');
   return true;
+}
+function removeDeco(b) {
+  if (!b || !isDeco(b.t)) return;
+  const c = bldCost(b.t, 1), back = {};
+  for (const k in c) back[k] = Math.floor(c[k] / 2);
+  S.blds.splice(S.blds.indexOf(b), 1); grant(back); touchWorld();
+  toast(`Guardado! Voltou ${rewardText(back) || 'nada'}`);
+}
+// cores, aparência e lado das construções (não custa nada)
+function setCust(b, k, v) {
+  if (!b || !custOk(b.t)) return;
+  if (k === 'reset') { delete b.cr; delete b.cw; delete b.vt; delete b.fl; }
+  else if (k === 'fl') { if (b.fl) delete b.fl; else b.fl = 1; }
+  else if (v == null || v < 0) delete b[k]; else b[k] = v;
+  if (b.vt != null && b.vt >= tierOf(b.l)) delete b.vt;
+  touchWorld();
 }
 function moveBld(b, x, y) {
   const why = placeBlock(b.t, x, y, b.id);
@@ -598,7 +619,7 @@ function b64d(s) {
 function snapshot() {
   return {
     id: S.id, n: S.name, f: S.farm, a: S.avatar, l: S.level, seed: S.seed, R: S.R, pop: S.pop,
-    b: S.blds.filter(b => b.l > 0).map(b => [b.t, b.x, b.y, b.l]),
+    b: S.blds.filter(b => b.l > 0).map(b => (b.cr != null || b.cw != null || b.fl || b.vt != null ? [b.t, b.x, b.y, b.l, [b.cr ?? -1, b.cw ?? -1, b.fl ? 1 : 0, b.vt ?? -1]] : [b.t, b.x, b.y, b.l])),
     st: { b: S.stats.builds, o: S.stats.orders }, lv: S.love, par: S.partner, t: now(),
     wk: { id: ensureWeek().id, t: ensureWeek().t, sc: weekScore() }, tr: S.trophies || 0, rl: (S.relics || []).length,
   };
@@ -619,7 +640,7 @@ function parseCode(text) {
       d.wk = d.wk && typeof d.wk.id === 'string' ? { id: d.wk.id.slice(0, 10), t: String(d.wk.t || ''), sc: Math.max(0, +d.wk.sc || 0) } : null;
       d.tr = Math.max(0, Math.floor(+d.tr || 0)); d.rl = clamp(Math.floor(+d.rl || 0), 0, 99);
       d.b = d.b.filter(b => Array.isArray(b) && BUILDINGS[b[0]] && [1, 2, 3].every(i => Number.isFinite(+b[i])))
-        .map(b => [b[0], clamp(Math.floor(+b[1]), 0, MAP - 4), clamp(Math.floor(+b[2]), 0, MAP - 4), clamp(Math.floor(+b[3]), 1, 999)]).slice(0, 400);
+        .map(b => { const o = [b[0], clamp(Math.floor(+b[1]), 0, MAP - 4), clamp(Math.floor(+b[2]), 0, MAP - 4), clamp(Math.floor(+b[3]), 1, 999)]; if (Array.isArray(b[4])) o.push(b[4].slice(0, 4).map(v => Math.floor(+v || 0))); return o; }).slice(0, 1500);
       return d;
     }
   } catch (e) { /* inválido */ }

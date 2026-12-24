@@ -43,6 +43,8 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **☀️ Missões do dia:** 3 missões novas por dia (juntar recursos, entregar pedidos, treinar, ajudar visitantes, carinho no Caramelo...). Completar as 3 dá 🎉 + ⏳ de bônus.
 - **😊 Felicidade e 👍 Satisfação:** a satisfação vem das necessidades (comida guardada, casas com espaço, poço, ferramentas, folga, lareira no inverno). A felicidade vem da alegria (beleza, festas, eventos, gatinhos, Caramelo, Coreto, clima). Juntas mudam a coleta de −15% a +15%. Com a vila bem feliz, **famílias novas se mudam** sozinhas de vez em quando.
 - **🌳 Mover árvores:** toque numa árvore dentro das suas terras e em **✋ Mover árvore**. Ela é replantada onde você quiser, sem custo, e continua com o mesmo jeitinho.
+- **🌸 Decoração:** em Construir → **Decoração** há mais de 50 enfeites: árvores de vários tipos e cores (com frutas, com flores, palmeiras, pinheiros, salgueiro, ipês), canteiros de flores, bancos, postes, fonte, laguinho de patos, cercas e caminhos que se emendam sozinhos, bandeirinhas e muito mais. Ficam prontos na hora, dá para colocar vários seguidos, mover, virar ou guardar (volta metade do custo).
+- **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
 - **📱 iPhone, links e saves:** no iPhone os links sempre abrem no Safari, que guarda um jogo separado do app da tela inicial. Por isso o Safari mostra um aviso com **Copiar link**, e no app é só tocar em **👥 Amigos → 📋 Colar link**. Para levar a vila de um lugar para o outro: ⚙️ Opções → **Copiar backup** e, no outro, **Colar e restaurar** (também dá direto na tela de início).
 - **🏗️ Construções extras:** 🐝 Apiário (o mel vira ouro sozinho, muda com a estação), 🎣 Lago de Pesca (comida sozinha, metade no inverno), 🥖 Padaria (comida sozinha e mais satisfação), 🍺 Taverna (mais felicidade), ⛪ Capela (beleza e felicidade) e 📚 Escola (+5% de XP por nível, até +60%).
 - **🥣 Comida:** os aldeões comem um pouquinho (0,4 🍖 por minuto cada, 50% a mais no inverno). Se a comida acabar, ninguém morre: só ficam com fome e tristes até você repor.
@@ -84,7 +86,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v11'` em `sw.js` para `v12`, `v13`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v12'` em `sw.js` para `v13`, `v14`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 

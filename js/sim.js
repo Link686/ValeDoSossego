@@ -13,7 +13,11 @@ function setOwnWorld() {
 }
 function setFriendWorld(d) {
   W.own = false; W.src = d;
-  W.blds = d.b.map(([t, x, y, l], i) => ({ id: i + 1, t, x, y, l, up: null }));
+  W.blds = d.b.filter(b => BUILDINGS[b[0]]).map(([t, x, y, l, c], i) => {
+    const b = { id: i + 1, t, x, y, l, up: null };
+    if (Array.isArray(c)) { if (c[0] >= 0 && c[0] < ROOF_OPTS.length) b.cr = c[0]; if (c[1] >= 0 && c[1] < WALL_OPTS.length) b.cw = c[1]; if (c[2]) b.fl = 1; if (c[3] >= 0 && c[3] < 4) b.vt = c[3]; }
+    return b;
+  });
   W.nodes = genNodes(d.seed, START_BLDS);
   resetEntities(Math.min(d.pop || 4, 60), null);
 }

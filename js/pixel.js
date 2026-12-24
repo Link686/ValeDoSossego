@@ -972,17 +972,22 @@ BLD.escola = (b, o) => {
   if (T >= 1) { b.line(38, Y + 31, 40, Y + 19, WOOD[3]); b.line(44, Y + 31, 42, Y + 19, WOOD[3]); b.r(40, Y + 19, 3, 1, WOOD[3]); b.r(40, Y + 26, 3, 1, RED[3]); }
   if (T >= 2) b.flag(9, Y + 1, '#3d8fd6');
 };
-function bldSprite(type, tier, lv, lit, snow, extra, part = '') {
-  const key = `B:${type}${part}:${tier}:${lit ? 1 : 0}:${snow ? 1 : 0}:${extra}:${seasonOf()}`;
+function bldSprite(type, tier, lv, lit, snow, extra, part = '', cu = null) {
+  const key = `B:${type}${part}:${tier}:${lit ? 1 : 0}:${snow ? 1 : 0}:${extra}:${seasonOf()}:${cu ? custKey(cu) : ''}`;
   return spr(key, () => {
     const D = BUILDINGS[type], bw = D.w * PT, bh = D.h * PT, up = UPH[type] || 20;
     const b = new Buf(bw + 12, bh + up + 8);
     const o = { X0: 6, Y0: up, X1: 6 + bw, Y1: up + bh, bw, bh, tier, lit, snow, lv, extra };
     (BLD[type + part] || BLD.casa)(b, o);
-    b.outline();
-    if (!FLATP[type] && !part) b.under(6 + bw / 2 + 4, up + bh - 1, bw * 0.56, 4);
-    return { b, ax: 6, ay: up };
+    if (cu) recolorBuf(b, cu.cr, cu.cw);
+    if (cu && cu.fl) { const m = b.meta, f = b.flipped(); flipMeta(m, b.w); f.meta = m; return finishBld(f, type, part, bw, bh, up); }
+    return finishBld(b, type, part, bw, bh, up);
   });
+}
+function finishBld(b, type, part, bw, bh, up) {
+  b.outline();
+  if (!FLATP[type] && !part && !isDeco(type)) b.under(6 + bw / 2 + 4, up + bh - 1, bw * 0.56, 4);
+  return { b, ax: 6, ay: up };
 }
 // canteiro de obras (base) por tamanho
 function siteSprite(w, h) {
@@ -1255,11 +1260,11 @@ function drawPartP(g, p) {
 // ======================================================
 function drawBldP(g, b, t, lit, season, lightsP, part) {
   const D = BUILDINGS[b.t], X = b.x * PT, Y = b.y * PT, bw = D.w * PT, bh = D.h * PT;
-  const tier = tierOf(b.l), snow = season === 'inverno';
-  const extra = b.t === 'centro' && tier >= 2 ? new Date().getHours() % 12 : b.t === 'coreto' ? Math.min(b.l, 5) : '';
-  if (part) { blit(g, bldSprite(b.t, tier, b.l, lit, snow, extra, 'Front'), X, Y); return; }
+  const vl = visLevel(b), tier = tierOf(vl), snow = season === 'inverno', cu = custKey(b) ? b : null;
+  const extra = isDeco(b.t) ? decoExtra(b) : b.t === 'centro' && tier >= 2 ? new Date().getHours() % 12 : b.t === 'coreto' ? Math.min(b.l, 5) : '';
+  if (part) { blit(g, bldSprite(b.t, tier, vl, lit, snow, extra, 'Front', cu), X, Y); return; }
   if (b.l === 0) { drawSiteP(g, b, t); return; }
-  const s = bldSprite(b.t, tier, b.l, lit, snow, extra);
+  const s = bldSprite(b.t, tier, vl, lit, snow, extra, '', cu);
   blit(g, s, X, Y);
   const ox = X - s.ax, oy = Y - s.ay, m = s.meta;
   if (b.t === 'fazenda') drawCropsP(g, X, Y, tier, t, season);
@@ -1290,7 +1295,8 @@ function drawBldP(g, b, t, lit, season, lightsP, part) {
   }
   if (lit) for (const [lx, ly, r] of m.lights) lightsP.push([ox + lx, oy + ly, r]);
   if (b.up) drawUpgP(g, b, s, t);
-  if (W.own && cam.z >= 0.6 && b.t !== 'jardim') {
+  if (isDeco(b.t)) decoAnimP(g, b, s, ox, oy, t);
+  if (W.own && cam.z >= 0.6 && b.t !== 'jardim' && !isDeco(b.t)) {
     const bx = (X + bw - 4) * PA, by = (Y - (UPH[b.t] || 20) + 10) * PA;
     uiLayer(null, ctx => {
       ctx.font = `bold 8px ${uiFont()}`;
