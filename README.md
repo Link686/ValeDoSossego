@@ -84,7 +84,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v10'` em `sw.js` para `v11`, `v12`... Assim os aparelhos baixam a versão nova.
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v11'` em `sw.js` para `v12`, `v13`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 

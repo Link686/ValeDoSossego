@@ -915,5 +915,33 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => { if (S && !(modal && modal.name === 'start')) save(); });
 window.addEventListener('hashchange', () => { if (S && !noSave) openLink(takeHashLink()); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+// ---------- atualização automática ----------
+// Ao abrir ou voltar para o app, ele confere se tem versão nova no site. Se tiver, salva a vila e recarrega sozinho.
+let updateReady = false, lastUpdCheck = 0, lastInput = 0;
+document.addEventListener('pointerdown', () => { lastInput = Date.now(); }, true);
+function tryApplyUpdate(idleOnly) {
+  if (!updateReady || document.visibilityState !== 'visible') return;
+  if (idleOnly && (modal || Date.now() - lastInput < 15000)) return; // no meio do jogo, só quando ficar paradinho
+  if (noSave || ghost || W.visitId || (modal && ['start', 'openInApp', 'pastedLink', 'giftOpen', 'addFriendPrompt'].includes(modal.name))) return; // espera um momento tranquilo
+  updateReady = false;
+  if (S) save();
+  try { sessionStorage.setItem('valeDoSossego.updated', '1'); } catch (e) { /* tanto faz */ }
+  location.reload();
+}
+function checkForUpdate() {
+  if (!navigator.serviceWorker || Date.now() - lastUpdCheck < 20000) return;
+  lastUpdCheck = Date.now();
+  navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // a versão nova assumiu: só recarrega se já existia uma versão antiga rodando
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { updateReady = true; tryApplyUpdate(Date.now() - lastInput < 15000); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkForUpdate(); tryApplyUpdate(); } });
+  window.addEventListener('focus', checkForUpdate);
+  setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(); }, 30 * 60000);
+  setInterval(() => tryApplyUpdate(true), 3000);
+}
+try { if (sessionStorage.getItem('valeDoSossego.updated')) { sessionStorage.removeItem('valeDoSossego.updated'); setTimeout(() => toast('✨ Vale atualizado para a versão nova!', 'good'), 1200); } } catch (e) { /* tanto faz */ }
 init();
