@@ -380,7 +380,7 @@ function moodInfo() {
   else sat.push({ e: '🍞', n: 'Pouca comida guardada', v: -10 });
   if (free >= 3) sat.push({ e: '🏠', n: 'Casas com espaço', v: 10 });
   else if (free <= 0) sat.push({ e: '🏠', n: 'Casas lotadas', v: -5 });
-  if (built('poco').length) sat.push({ e: '💧', n: 'Água fresca do poço', v: 8 });
+  if (built('poco').length || S.blds.some(b => DECOS[b.t] && DECOS[b.t].agua)) sat.push({ e: '💧', n: built('poco').length ? 'Água fresca do poço' : 'Água fresca da fonte', v: 8 });
   if (built('padaria').length) sat.push({ e: '🥖', n: 'Pão quentinho da padaria', v: Math.min(12, 4 + maxLvType('padaria')) });
   const tl = Object.values(S.tech).reduce((a, v) => a + v, 0);
   if (tl) sat.push({ e: '⚒️', n: 'Boas ferramentas', v: Math.min(15, tl * 2) });

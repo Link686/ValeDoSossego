@@ -207,7 +207,7 @@ const MODALS = {
         : `Se recuperando... ${timer(n.r - D.regrow * 1000, n.r)}`}</div>
       ${inside ? `<div class="card jobrow"><span class="be">${JOBS[D.res].e}</span><div class="grow1"><b>${JOBS[D.res].n}</b><br><small>${S.jobs[D.res]} trabalhando · ~${fmtN(perHour(D.res) * S.jobs[D.res])}/hora</small></div>
         <button class="btn small" data-a="job" data-k="${D.res}" data-v="-1">−</button><button class="btn small go" data-a="job" data-k="${D.res}" data-v="1">+</button></div>
-        <p class="center"><small>Aldeões livres: ${idleCount()}</small></p>${n.t === 'arvore' ? `<div class="actions center"><button class="btn" data-a="moveNode" data-v="${i}">✋ Mover árvore</button></div>` : ''}`
+        <p class="center"><small>Aldeões livres: ${idleCount()}</small></p><div class="actions center"><button class="btn" data-a="moveNode" data-v="${i}">✋ ${NODE_MOVE[n.t].b}</button></div><p class="center"><small>Mudar de lugar é grátis e ${n.t === 'arvore' || n.t === 'arbusto' ? 'a planta continua igualzinha' : 'o que sobrou para minerar vai junto'}.</small></p>`
         : `<div class="card muted">🗺️ Fica fora das suas terras. Expanda para usar.</div>`}`;
   },
   aldeoes() {
@@ -533,7 +533,7 @@ function startMoveNode(i) {
   ghost = { t: n.t, node: n, x: n.x, y: n.y };
   updGhost();
   $('#placebar').hidden = false; $('#bottom').hidden = true;
-  $('#placeName').textContent = `🌳 ${NODES[n.t].n}`;
+  $('#placeName').textContent = `${NODE_MOVE[n.t].e} ${NODES[n.t].n}`;
 }
 function updGhost() {
   if (!ghost) return;

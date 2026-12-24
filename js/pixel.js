@@ -364,7 +364,7 @@ function drawTreeP(g, n, t, season) {
 function drawBushP(g, n, season) {
   const X = Math.round((n.x + 0.5) * PT), Y = Math.round((n.y + 0.5) * PT) + 6, D = NODES[n.t], f = n.a / D.a;
   const berries = n.a > 0 ? Math.ceil(f * 6) : 0;
-  const s = spr(`bush:${season}:${berries}:${(n.x * 7 + n.y) % 3}`, () => {
+  const s = spr(`bush:${season}:${berries}:${((n.sx ?? n.x) * 7 + (n.sy ?? n.y)) % 3}`, () => {
     const b = new Buf(22, 16), L = season === 'outono' ? LEAF.outonoA : season === 'inverno' ? PINE : LEAF.primavera;
     b.blob(7, 9, 6, 5, L, -0.3); b.blob(15, 9, 6, 5, L, -0.3); b.blob(11, 6, 7, 5.5, L, 0.3);
     for (let k = 0; k < 10; k++) { const x = 4 + Math.round(hh(k, n.x, 2) * 14), y = 3 + Math.round(hh(n.y, k, 3) * 8); if (b.get(x, y)) b.p(x, y, L[5]); }
@@ -1381,7 +1381,7 @@ function drawGhostP(g, t) {
   g.fillStyle = ghost.ok ? 'rgba(120, 255, 120, .3)' : 'rgba(255, 90, 90, .38)'; g.fillRect(X, Y, bw, bh);
   const L = ghost.moveId ? (bldById(ghost.moveId)?.l || 1) : 1;
   g.globalAlpha = 0.7;
-  if (ghost.node) drawTreeP(g, { ...ghost.node, sx: ghost.node.sx ?? ghost.node.x, sy: ghost.node.sy ?? ghost.node.y, x: ghost.x, y: ghost.y }, t, seasonOf()); else blit(g, bldSprite(ghost.t, tierOf(L), L, false, false, ''), X, Y);
+  if (ghost.node) { const gn = { ...ghost.node, sx: ghost.node.sx ?? ghost.node.x, sy: ghost.node.sy ?? ghost.node.y, x: ghost.x, y: ghost.y }; if (gn.t === 'arvore') drawTreeP(g, gn, t, seasonOf()); else if (gn.t === 'arbusto') drawBushP(g, gn, seasonOf()); else drawRockP(g, gn, t, seasonOf()); } else blit(g, bldSprite(ghost.t, tierOf(L), L, false, false, ''), X, Y);
   g.globalAlpha = 1;
   const c = ghost.ok ? '#3fd13f' : '#ff4d4d', ph = Math.floor(t * 6) & 3;
   for (let i = 0; i < bw; i++) if (((i + ph) & 3) < 2) { pr(g, X + i, Y, 1, 1, c); pr(g, X + i, Y + bh - 1, 1, 1, c); }

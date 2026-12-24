@@ -357,6 +357,13 @@ function upgrade(b) {
   toast(`👷 Melhorando ${BUILDINGS[b.t].n}`);
 }
 // árvores também podem mudar de lugar (dentro das suas terras)
+const NODE_MOVE = {
+  arvore: { e: '🌳', b: 'Mover árvore', ok: '🌳 Árvore replantada ✅' },
+  arbusto: { e: '🫐', b: 'Mover arbusto', ok: '🫐 Arbusto replantado ✅' },
+  pedra: { e: '🪨', b: 'Mover rochas', ok: '🪨 Rochas no lugar novo ✅' },
+  ferro: { e: '⛏️', b: 'Mover veio de ferro', ok: '⛏️ Veio de ferro no lugar novo ✅' },
+  ouro: { e: '✨', b: 'Mover veio de ouro', ok: '✨ Veio de ouro no lugar novo ✅' },
+};
 function nodeMoveBlock(n, x, y) {
   if (!inTerritory(x, y, 1, 1)) return 'Fora das suas terras';
   if (x === n.x && y === n.y) return null;
@@ -368,9 +375,9 @@ function nodeMoveBlock(n, x, y) {
 function moveNode(n, x, y) {
   const why = nodeMoveBlock(n, x, y);
   if (why) { toast(why, 'bad'); return false; }
-  if (n.sx == null) { n.sx = n.x; n.sy = n.y; } // a árvore guarda o jeitinho de onde nasceu
+  if (n.sx == null) { n.sx = n.x; n.sy = n.y; } // guarda o jeitinho de onde nasceu
   n.x = x; n.y = y; touchWorld();
-  toast('🌳 Árvore replantada ✅');
+  toast((NODE_MOVE[n.t] || NODE_MOVE.arvore).ok);
   return true;
 }
 function removeDeco(b) {

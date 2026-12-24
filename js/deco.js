@@ -40,7 +40,9 @@ const DECOS = {
   emuro:       { g: 'enf', n: 'Muro de pedra', e: '🧱', cost: { pedra: 15 }, lv: 4, link: 1 },
   ecaminho:    { g: 'enf', n: 'Caminho de pedras', e: '🪨', cost: { pedra: 6 }, lv: 2, flat: 1, link: 1 },
   ecaminhot:   { g: 'enf', n: 'Caminho de tijolos', e: '🟫', cost: { pedra: 8, madeira: 2 }, lv: 4, flat: 1, link: 1 },
-  efonte:      { g: 'enf', n: 'Fonte', e: '⛲', w: 2, h: 2, cost: { pedra: 120, ouro: 20 }, lv: 5, deco: 6, up: 26 },
+  ebica:       { g: 'enf', n: "Bica d'água", e: '🚰', cost: { pedra: 25, madeira: 10 }, lv: 1, deco: 2, up: 22, agua: 1 },
+  efonte:      { g: 'enf', n: 'Fonte', e: '⛲', w: 2, h: 2, cost: { pedra: 120, ouro: 20 }, lv: 3, deco: 6, up: 26, agua: 1 },
+  echafariz:   { g: 'enf', n: 'Chafariz grande', e: '⛲', w: 3, h: 3, cost: { pedra: 220, ouro: 40 }, lv: 4, deco: 10, up: 40, agua: 1 },
   elaguinho:   { g: 'enf', n: 'Laguinho de patos', e: '🦆', w: 2, h: 2, cost: { pedra: 40, comida: 30 }, lv: 4, deco: 4, flat: 1 },
   eespantalho: { g: 'enf', n: 'Espantalho', e: '🧑‍🌾', cost: { madeira: 15, comida: 10 }, lv: 2, up: 22 },
   ecarroca:    { g: 'enf', n: 'Carroça', e: '🛒', w: 2, cost: { madeira: 40 }, lv: 3 },
@@ -234,6 +236,43 @@ function drawDecoHD(ctx, type, px, py, pw, ph, t, b) {
       ctx.fillStyle = '#b3ada2'; ctx.fillRect(cx - 3, fy - 22, 6, 22); ctx.beginPath(); ctx.ellipse(cx, fy - 22, 10, 4, 0, 0, 7); ctx.fill();
       ctx.fillStyle = '#c9c4b8'; ctx.fillRect(cx - 1.5, fy - 32, 3, 10); ctx.beginPath(); ctx.arc(cx, fy - 33, 3, 0, 7); ctx.fill();
       if (!winter) { ctx.strokeStyle = 'rgba(200,236,255,.9)'; ctx.lineWidth = 1.4; for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx, fy - 34); ctx.quadraticCurveTo(cx + s2 * 9, fy - 40 + wv, cx + s2 * 14, fy - 4); ctx.stroke(); } ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 4; i++) ctx.fillRect(cx - 14 + i * 9 + wv * 2, fy + 2 + (i % 2) * 3, 4, 1.2); }
+      break;
+    }
+    case 'ebica': {
+      const water = winter ? '#dbe8f4' : '#5cb0da';
+      ctx.fillStyle = '#8f897e'; rr(ctx, cx - 12, by - 9, 24, 9, 3); ctx.fill();
+      ctx.fillStyle = '#c9c4b8'; rr(ctx, cx - 12, by - 12, 24, 7, 3); ctx.fill();
+      ctx.fillStyle = water; rr(ctx, cx - 10, by - 11, 20, 4, 2); ctx.fill();
+      ctx.fillStyle = '#a8a296'; ctx.fillRect(cx + 3, by - 31, 8, 21); ctx.fillStyle = '#c9c4b8'; ctx.fillRect(cx + 3, by - 31, 3, 21);
+      ctx.fillStyle = '#8f897e'; ctx.fillRect(cx + 2, by - 33, 10, 3); ctx.fillStyle = '#6fb85c'; ctx.beginPath(); ctx.arc(cx + 11, by - 12, 3, 0, 7); ctx.fill();
+      ctx.fillStyle = '#b07a3c'; ctx.fillRect(cx - 3, by - 26, 7, 2.5);
+      if (!winter) {
+        const w = Math.sin(t * 9);
+        ctx.strokeStyle = 'rgba(190,232,255,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 3, by - 24.5); ctx.quadraticCurveTo(cx - 5 + w * 0.4, by - 19, cx - 5, by - 10); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx - 9 + w * 1.5, by - 10, 2, 1); ctx.fillRect(cx - 3 - w * 1.5, by - 9, 2, 1);
+      } else { ctx.fillStyle = '#eef6ff'; ctx.fillRect(cx - 4, by - 24, 2, 6); }
+      break;
+    }
+    case 'echafariz': {
+      const fy = by - 20, water = winter ? '#dbe8f4' : '#5cb0da', E = (x, y, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); };
+      E(cx, fy + 5, 44, 22, '#8f897e'); E(cx, fy, 44, 22, '#d3cdc0'); E(cx, fy, 38, 18, water);
+      if (!winter) for (let i = 0; i < 3; i++) { const r = (t * 0.5 + i / 3) % 1; ctx.strokeStyle = `rgba(255,255,255,${(1 - r) * 0.5})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, fy + 1, 10 + r * 26, 4 + r * 12, 0, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = '#b3ada2'; ctx.fillRect(cx - 4, fy - 27, 8, 27); ctx.fillStyle = '#cfc9bc'; ctx.fillRect(cx - 4, fy - 27, 3, 27);
+      E(cx, fy - 27, 19, 7, '#bdb7aa'); E(cx, fy - 28, 19, 7, '#d3cdc0'); E(cx, fy - 28.5, 15, 4.8, water);
+      ctx.fillStyle = '#b3ada2'; ctx.fillRect(cx - 2.5, fy - 45, 5, 17);
+      E(cx, fy - 45, 10, 3.8, '#d3cdc0'); E(cx, fy - 45.5, 7.5, 2.5, water); E(cx, fy - 50, 3, 3, '#d3cdc0'); E(cx - 1, fy - 51, 1, 1, '#fff');
+      if (!winter) {
+        const wv = Math.sin(t * 4);
+        ctx.strokeStyle = 'rgba(200,238,255,.9)'; ctx.lineWidth = 1.5;
+        for (const s of [-1, 1]) {
+          ctx.beginPath(); ctx.moveTo(cx, fy - 53); ctx.quadraticCurveTo(cx + s * 7, fy - 60 + wv, cx + s * 9, fy - 46); ctx.stroke();
+          for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(cx + s * (14 + k * 2), fy - 27); ctx.quadraticCurveTo(cx + s * (18 + k * 2), fy - 22, cx + s * (20 + k * 3), fy - 2); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(cx + s * 9, fy - 45); ctx.lineTo(cx + s * 11, fy - 30); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        for (let i = 0; i < 6; i++) { const a = t * 2 + i, x = cx + Math.cos(a) * 26, y = fy + Math.sin(a) * 9; ctx.fillRect(x, y, 2, 1); }
+      }
+      if (nightAlpha() > 0.15) lights.push({ x: cx, y: fy - 20, r: 40 });
       break;
     }
     case 'elaguinho': {
@@ -451,6 +490,22 @@ function pxDeco(type) {
         b.r(cx - 1, by - 20, 3, 14, STONE[4]); b.p(cx - 1, by - 20, STONE[5]); b.ell(cx + 0.5, by - 20, 5, 2, STONE[4]); b.r(cx, by - 26, 1, 6, STONE[5]);
         if (!sn) { b.p(cx - 3, by - 24, WATER[5]); b.p(cx + 4, by - 24, WATER[5]); b.p(cx - 5, by - 21, WATER[4]); b.p(cx + 6, by - 21, WATER[4]); }
         b.meta.sparkle = [cx, by - 8]; break;
+      case 'ebica':
+        b.rf(cx - 7, by - 6, 14, 5, (x, y, i, j) => (j === 0 ? STONE[5] : j === 4 ? STONE[1] : i === 0 || i === 13 ? STONE[3] : j === 1 ? (sn ? WHITE[4] : WATER[4]) : STONE[3]));
+        b.rf(cx + 2, by - 19, 5, 13, (x, y, i, j) => (i === 0 ? STONE[5] : i === 4 ? STONE[2] : STONE[3])); b.r(cx + 1, by - 20, 7, 1, STONE[2]);
+        b.r(cx - 2, by - 16, 4, 1, WOOD[3]); b.p(cx + 7, by - 7, GREEN[4]); b.p(cx + 8, by - 8, GREEN[3]);
+        if (sn) b.r(cx - 2, by - 15, 1, 4, WHITE[5]);
+        b.meta.drip = [cx - 2, by - 15, by - 5]; break;
+      case 'echafariz': {
+        const fy = by - 10;
+        b.ellFn(cx, fy, 22, 11, (x, y, dx, dy) => (dx * dx + dy * dy > 0.8 ? (dy < 0 ? STONE[5] : STONE[3]) : sn ? WHITE[4] : bay(x, y) < 0.08 ? WATER[5] : WATER[3]));
+        b.r(cx - 2, fy - 16, 4, 16, STONE[4]); b.r(cx - 2, fy - 16, 1, 16, STONE[5]);
+        b.ellFn(cx, fy - 16, 10, 4, (x, y, dx, dy) => (dx * dx + dy * dy > 0.55 ? STONE[5] : sn ? WHITE[4] : WATER[4]));
+        b.r(cx - 1, fy - 27, 2, 11, STONE[4]);
+        b.ellFn(cx, fy - 27, 5, 2, (x, y, dx, dy) => (dx * dx + dy * dy > 0.45 ? STONE[5] : sn ? WHITE[4] : WATER[4]));
+        b.r(cx - 1, fy - 31, 2, 3, STONE[5]);
+        b.meta.jets = [cx, fy]; b.meta.sparkle = [cx, fy + 3]; break;
+      }
       case 'elaguinho':
         b.ellFn(cx, Y + 16, 15, 11, (x, y, dx, dy) => (dx * dx + dy * dy > 0.82 ? DIRT[3] : sn ? (bay(x, y) < 0.08 ? WHITE[5] : SNOWP[4]) : bay(x, y) < 0.06 ? WATER[5] : WATER[3]));
         if (!sn) { b.r(cx - 4, Y + 14, 4, 2, WHITE[5]); b.p(cx - 5, Y + 13, WHITE[5]); b.p(cx - 6, Y + 13, GOLDR[3]); b.r(cx + 4, Y + 19, 4, 2, THATCH[5]); b.p(cx + 8, Y + 18, THATCH[5]); b.p(cx + 9, Y + 18, GOLDR[3]); }
@@ -496,6 +551,15 @@ function decoAnimP(g, b, s, ox, oy, t) {
     const arms = a ? [[0, -3], [3, 0], [0, 3], [-3, 0]] : [[2, -2], [2, 2], [-2, 2], [-2, -2]];
     arms.forEach(([dx, dy], i) => { pr(g, ox + x + dx, oy + y + dy, 2, 2, cols[i]); });
     pr(g, ox + x, oy + y, 1, 1, '#ffffff');
+  }
+  if (m.drip && seasonOf() !== 'inverno') { const [x, y0, y1] = m.drip, f = Math.floor(t * 12); for (let y = y0; y < y1; y++) pr(g, ox + x, oy + y, 1, 1, (y + f) % 3 ? '#9fdcff' : '#ffffff'); }
+  if (m.jets && seasonOf() !== 'inverno') {
+    const [cx, fy] = m.jets, f = Math.floor(t * 10);
+    for (const s of [-1, 1]) for (let k = 0; k < 7; k++) {
+      const q = k / 6;
+      pr(g, ox + Math.round(cx + s * 8 * q), oy + Math.round(fy - 31 - 3 * Math.sin(Math.PI * q) + 14 * q * q), 1, 1, (k + f) % 7 === 0 ? '#ffffff' : '#9fdcff');
+      pr(g, ox + Math.round(cx + s * (10 + 6 * q)), oy + Math.round(fy - 16 + 13 * q * q), 1, 1, (k + f) % 7 === 3 ? '#ffffff' : '#9fdcff');
+    }
   }
   if (m.sparkle && seasonOf() !== 'inverno') { const f = Math.floor(t * 4) % 3; pr(g, ox + m.sparkle[0] - 6 + f * 5, oy + m.sparkle[1] - (f % 2), 1, 1, '#ffffff'); }
 }

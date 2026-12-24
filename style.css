@@ -292,7 +292,8 @@ body.pixel #zoombar button, body.pixel #undoBtn { border-radius: 0; box-shadow: 
 .meter .mark { position: absolute; top: -2px; bottom: -2px; width: 6px; border-radius: 3px; background: #e8463c; box-shadow: 0 0 4px rgba(0,0,0,.4); }
 .fmsg { min-height: 42px; }
 .bigbtn { font-size: 18px; padding: 12px 26px; min-width: 200px; }
-.good { color: #3f9a32; }
+b.good, .fmsg .good { color: #3f9a32; }
+.toast, .toast.good, .toast.bad { color: #fff; }
 body.pixel .fishscene, body.pixel .meter, body.pixel .meter .mark { border-radius: 0; }
 
 /* bichinhos e aldeões */
