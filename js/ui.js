@@ -38,10 +38,22 @@ const JOB_ACT = { comida: 'colhendo comida', madeira: 'cortando lenha', pedra: '
 // ======================================================
 // HUD
 // ======================================================
+let lastTopHTML = '', touchingRes = false, resScrollT = 0;
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#top .res')) touchingRes = true; }, true);
+document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#top .res')) touchingRes = true; }, { capture: true, passive: true });
+const resUp = () => { if (touchingRes) { touchingRes = false; resScrollT = performance.now(); } };
+['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, resUp, true));
+document.addEventListener('scroll', e => { if (e.target.closest && e.target.closest('.res')) resScrollT = performance.now(); }, true);
+// no PC: arrastar com o mouse e rodinha também rolam a barra
+let resDrag = null;
+document.addEventListener('pointerdown', e => { const r = e.target.closest && e.target.closest('#top .res'); if (r && e.pointerType === 'mouse') resDrag = { x: e.clientX, sl: r.scrollLeft, moved: false }; }, true);
+document.addEventListener('pointermove', e => { if (!resDrag) return; const r = $('#top .res'); if (!r) return; const dx = e.clientX - resDrag.x; if (Math.abs(dx) > 4) resDrag.moved = true; r.scrollLeft = resDrag.sl - dx; resScrollT = performance.now(); });
+document.addEventListener('pointerup', () => { if (resDrag && resDrag.moved) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 50); } resDrag = null; }, true);
+document.addEventListener('wheel', e => { const r = e.target.closest && e.target.closest('#top .res'); if (!r || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; r.scrollLeft += e.deltaY; resScrollT = performance.now(); e.preventDefault(); }, { passive: false });
 function renderHUD() {
   if (!S) return;
   const need = needXP(S.level), cap = storageCap();
-  $('#top').innerHTML = `
+  const topHTML = `
     <div class="row1">
       <button class="who" data-a="open" data-v="perfil">
         <span class="av">${esc(S.avatar)}</span>
@@ -60,12 +72,18 @@ function renderHUD() {
     <div class="res">
       ${(() => { const m = mood(); return `<button class="r ${m.felV < 35 ? 'bad' : ''}" data-a="open" data-v="humor" title="Felicidade">${moodFace(m.felV)}<span class="rv">${m.felV}%<small>felicidade</small></span></button>
       <button class="r ${m.satV < 35 ? 'bad' : ''}" data-a="open" data-v="humor" title="Satisfação">${m.satV >= 60 ? '👍' : m.satV >= 35 ? '👌' : '👎'}<span class="rv">${m.satV}%<small>satisfação</small></span></button>`; })()}
-      ${RES_KEYS.map(k => `<span class="r ${S.res[k] >= cap ? 'warn' : ''}" title="${RES[k].n} (máx ${fmtN(cap)})">${RES[k].e}<span class="rv">${fmtN(S.res[k])}<small>${RES[k].n.toLowerCase()}${S.res[k] >= cap ? ' (cheio)' : ''}</small></span></span>`).join('')}
+      ${RES_KEYS.map(k => `<span class="r ${S.res[k] >= cap ? 'warn' : ''}" title="${RES[k].n} (máx ${fmtN(cap)})">${RES[k].e}<span class="rv"><span>${fmtN(Math.floor(S.res[k]))}<em>/${fmtN(cap)}</em></span><small>${RES[k].n.toLowerCase()}${S.res[k] >= cap ? ' · cheio' : ''}</small></span></span>`).join('')}
       <span class="r" title="População">👥<span class="rv">${S.pop}/${popCap()}<small>aldeões</small></span></span>
       <span class="r" title="Ampulhetas: aceleram obras">⏳<span class="rv">${S.boost.amp}<small>ampulhetas</small></span></span>
       <span class="r" title="Festas: todos 2× mais rápidos">🎉<span class="rv">${S.boost.festa}<small>festas</small></span></span>
     </div>
     <div class="banner"><span><button class="seasonb" data-a="open" data-v="humor" title="Estação">${SEASONS[seasonOf()].e} ${SEASONS[seasonOf()].n}</button><button class="seasonb" data-a="open" data-v="clima" title="Clima">${WEATHERS[weatherNow().k].e} ${WEATHERS[weatherNow().k].n}${weatherNow().rainbow ? ' 🌈' : ''}</button> 🏘️ ${esc(S.farm)}${hungry() ? ' · <b class="feast">😣 Fome!</b>' : ''}${feastOn() ? ` · <b class="feast">🎉 Festa ${fmtT(S.feastEnd - now())}</b>` : ''}</span><span class="vl">Vila nível ${villageLevel()} · ${villageTitle(villageLevel())}</span></div>`;
+  // não redesenha enquanto a pessoa arrasta a barra de recursos, e guarda a posição dela
+  if (topHTML !== lastTopHTML && !(touchingRes || performance.now() - resScrollT < 700)) {
+    const r0 = $('#top .res'), sl = r0 ? r0.scrollLeft : 0;
+    $('#top').innerHTML = topHTML; lastTopHTML = topHTML;
+    const r1 = $('#top .res'); if (r1 && sl) r1.scrollLeft = sl;
+  }
   const idle = idleCount(), ready = S.orders.filter(o => !o.wait && has(o.items)).length;
   setBadge('aldeoes', idle);
   setBadge('pedidos', ready);
