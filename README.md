@@ -57,6 +57,8 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **👒 Roupas e chapéus:** 12 chapéus e 12 camisas para vestir os aldeões e um chapéu para o seu retrato. Ganhe em missões, minijogos, na feira, no concurso e a cada 3 níveis.
 - **🧭 Regiões novas ao expandir:** 🏖️ praia a leste (coqueiros, conchinhas que dão ouro e o mar), ⛰️ montanha ao norte (pedra, ferro, ouro e pinheiros), 🐸 pântano ao sul (poças e cogumelos) e 🌲 bosque fundo a oeste.
 - **📔 Diário da vila:** linha do tempo dos momentos marcantes (primeira de cada construção, níveis, terras, casamentos, bebês, bichinhos, festas, regiões, colheitas, receitas), com uma foto automática da vila em cada um. Fica no 📖 Álbum.
+- **📱 Tela mais limpa:** a barra de cima tem só duas linhas (estação, clima e o nome da vila foram para a faixa que desliza), e os botões da esquerda ficam recolhidos só com o ícone; toque em ▶ para ver com o nome e em ◀ para recolher de novo.
+- **⚡ Mais leve:** árvores e pedras viram figurinhas prontas (o vento continua balançando), o chão é guardado aos pedaços conforme aparece na tela e os minijogos só são baixados quando você abre o cantinho dos jogos.
 - **🔤 Conforto:** tamanho do texto ajustável, 🔋 economia de bateria, ❓ ajuda rápida e uma dica na primeira vez que abre cada tela (tudo em ⚙️ Opções).
 - **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
 - **🌦️ Clima:** sol, nublado, garoa, chuva, neblina, vento e neve (no inverno), mudando a cada 25 minutos. O clima é igual para o casal e mexe no jogo: chuva rende mais comida, vento ajuda a lenha, neblina esconde mais baús. Depois da chuva pode sair **arco-íris 🌈**. Toque no clima no topo para ver a previsão.
@@ -116,7 +118,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v18'` em `sw.js` para `v19`, `v20`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v19'` em `sw.js` para `v20`, `v21`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 

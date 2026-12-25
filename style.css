@@ -404,3 +404,24 @@ button.chip { border: 0; font: inherit; font-size: 12.5px; font-weight: 700; cur
 .floatbtn.colheita { background: linear-gradient(135deg, #ffc078, #ffe08a); }
 .floatbtn.buffs { background: linear-gradient(135deg, #d8f5c8, #fff3c8); font-size: 16px; display: flex; gap: 4px; align-items: center; }
 .floatbtn.buffs span { margin-right: 4px; }
+
+/* botões da esquerda: recolhidos mostram só o ícone */
+.lctoggle { border: 0; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; color: var(--ink, #24361d);
+  background: rgba(255, 250, 240, .9); border-radius: 12px; padding: 4px 10px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px; }
+.lctoggle span { font-size: 12px; }
+body.lcmini #leftcol { gap: 6px; }
+body.lcmini .lctoggle { width: 44px; justify-content: center; padding: 3px 0; opacity: .85; }
+body.lcmini #leftcol .floatbtn { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 20px; border-radius: 14px; animation: none; gap: 0; }
+body.lcmini #leftcol .floatbtn span { display: none; }
+body.lcmini #leftcol .floatbtn.ready, body.lcmini #leftcol .floatbtn:not(.exp):not(.hunt):not(.buffs) { box-shadow: var(--shadow), 0 0 0 3px rgba(255, 200, 60, .7); }
+body.lcmini #leftcol .floatbtn.buffs { width: auto; min-width: 44px; padding: 0 8px; font-size: 18px; letter-spacing: 2px; }
+body.lcmini #questCard { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 14px; }
+body.lcmini #questCard > * { display: none; }
+body.lcmini #questCard::before { content: '📜'; font-size: 20px; }
+body.lcmini #questCard.done { box-shadow: var(--shadow), 0 0 0 3px rgba(80, 190, 80, .8); }
+body.pixel.lcmini #leftcol .floatbtn, body.pixel.lcmini #questCard, body.pixel .lctoggle { border-radius: 0; }
+body.pixel .lctoggle { background: #f4e4c1; border: 2px solid #3e2731; }
+@media (max-width: 480px) {
+  body.lcmini #leftcol .floatbtn, body.lcmini #questCard, body.lcmini .lctoggle { width: 38px; }
+  body.lcmini #leftcol .floatbtn, body.lcmini #questCard { height: 38px; font-size: 17px; }
+}

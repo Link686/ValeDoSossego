@@ -70,14 +70,18 @@ function renderHUD() {
       </div>
     </div>
     <div class="res">
+      <button class="r" data-a="open" data-v="humor" title="Estação">${SEASONS[seasonOf()].e}<span class="rv">${SEASONS[seasonOf()].n}<small>estação</small></span></button>
+      <button class="r" data-a="open" data-v="clima" title="Clima">${WEATHERS[weatherNow().k].e}<span class="rv">${WEATHERS[weatherNow().k].n}${weatherNow().rainbow ? ' 🌈' : ''}<small>clima</small></span></button>
+      ${hungry() ? '<button class="r bad" data-a="open" data-v="humor">😣<span class="rv">Fome!<small>falta comida</small></span></button>' : ''}${feastOn() ? `<span class="r feastr">🎉<span class="rv">Festa<small>${fmtT(S.feastEnd - now())}</small></span></span>` : ''}
       ${(() => { const m = mood(); return `<button class="r ${m.felV < 35 ? 'bad' : ''}" data-a="open" data-v="humor" title="Felicidade">${moodFace(m.felV)}<span class="rv">${m.felV}%<small>felicidade</small></span></button>
       <button class="r ${m.satV < 35 ? 'bad' : ''}" data-a="open" data-v="humor" title="Satisfação">${m.satV >= 60 ? '👍' : m.satV >= 35 ? '👌' : '👎'}<span class="rv">${m.satV}%<small>satisfação</small></span></button>`; })()}
       ${RES_KEYS.map(k => `<span class="r ${S.res[k] >= cap ? 'warn' : ''}" title="${RES[k].n} (máx ${fmtN(cap)})">${RES[k].e}<span class="rv"><span>${fmtN(Math.floor(S.res[k]))}<em>/${fmtN(cap)}</em></span><small>${RES[k].n.toLowerCase()}${S.res[k] >= cap ? ' · cheio' : ''}</small></span></span>`).join('')}
       <span class="r" title="População">👥<span class="rv">${S.pop}/${popCap()}<small>aldeões</small></span></span>
       <span class="r" title="Ampulhetas: aceleram obras">⏳<span class="rv">${S.boost.amp}<small>ampulhetas</small></span></span>
       <span class="r" title="Festas: todos 2× mais rápidos">🎉<span class="rv">${S.boost.festa}<small>festas</small></span></span>
+      <button class="r" data-a="open" data-v="perfil" title="Sua vila">🏘️<span class="rv">${esc(S.farm)}<small>vila nível ${villageLevel()} · ${villageTitle(villageLevel())}</small></span></button>
     </div>
-    <div class="banner"><span><button class="seasonb" data-a="open" data-v="humor" title="Estação">${SEASONS[seasonOf()].e} ${SEASONS[seasonOf()].n}</button><button class="seasonb" data-a="open" data-v="clima" title="Clima">${WEATHERS[weatherNow().k].e} ${WEATHERS[weatherNow().k].n}${weatherNow().rainbow ? ' 🌈' : ''}</button> 🏘️ ${esc(S.farm)}${hungry() ? ' · <b class="feast">😣 Fome!</b>' : ''}${feastOn() ? ` · <b class="feast">🎉 Festa ${fmtT(S.feastEnd - now())}</b>` : ''}</span><span class="vl">Vila nível ${villageLevel()} · ${villageTitle(villageLevel())}</span></div>`;
+`;
   // não redesenha enquanto a pessoa arrasta a barra de recursos, e guarda a posição dela
   if (topHTML !== lastTopHTML && !(touchingRes || performance.now() - resScrollT < 700)) {
     const r0 = $('#top .res'), sl = r0 ? r0.scrollLeft : 0;

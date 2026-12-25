@@ -450,9 +450,90 @@ function hudHat() {
   if (h.textContent !== want) h.textContent = want;
 }
 
+// ======================================================
+// DESEMPENHO E CARREGAMENTO SOB DEMANDA
+// ======================================================
+// árvores e pedras: cada uma vira uma figurinha pronta
+// (desenhada uma vez só), em vez de redesenhar tronco e folhas todo quadro
+const NODE_SPR = new Map(); let nodeSprScale = 0;
+const NB = { x0: -1.6, y0: -2.7, w: 3.2, h: 3.7 }; // caixa da figurinha, em quadradinhos
+{
+  const _drawNode = drawNode;
+  drawNode = function (ctx, n, t, season) {
+    const sc = ctx.getTransform ? ctx.getTransform().a : 1;
+    if (sc > 3.2 || ctx.globalAlpha < 1 || GFX !== 'hd') return _drawNode(ctx, n, t, season);
+    const q = Math.pow(2, Math.ceil(Math.log2(sc) * 3 - 0.05) / 3); // tamanhos em degraus, para não refazer a cada passo do zoom
+    if (q !== nodeSprScale) { NODE_SPR.clear(); nodeSprScale = q; }
+    const D = NODES[n.t], f = D && D.a ? Math.round((n.a / D.a) * 4) : 0;
+    const key = n.t + '|' + (n.sx ?? n.x) + '|' + (n.sy ?? n.y) + '|' + n.x + '|' + n.y + '|' + f + '|' + season;
+    let c = NODE_SPR.get(key);
+    if (!c) {
+      const t0 = performance.now(); if (t0 - sprWin > 40) { sprWin = t0; sprSpent = 0; }
+      if (sprSpent > 6) return _drawNode(ctx, n, t, season); // já gastou o tempo deste quadro: desenha direto
+      const W2 = Math.ceil(NB.w * TS * q), H2 = Math.ceil(NB.h * TS * q);
+      c = document.createElement('canvas'); c.width = W2; c.height = H2;
+      const g = c.getContext('2d');
+      g.setTransform(q, 0, 0, q, -(n.x + 0.5 + NB.x0) * TS * q, -(n.y + 0.5 + NB.y0) * TS * q);
+      _drawNode(g, n, 0, season);
+      if (NODE_SPR.size > 2500) NODE_SPR.delete(NODE_SPR.keys().next().value);
+      NODE_SPR.set(key, c); sprSpent += performance.now() - t0;
+    }
+    const X = (n.x + 0.5 + NB.x0) * TS, Y = (n.y + 0.5 + NB.y0) * TS;
+    if (n.t === 'arvore' && n.a > 0 && sc >= 0.85) {
+      // o vento balança a copa: inclina a figurinha a partir do pé do tronco
+      const ph = n.x * 0.7 + n.y, d = (Math.sin(t * 1.4 + ph) - Math.sin(ph)) * 1.4, base = (n.y + 0.5) * TS + 10, k = d / 24;
+      ctx.save(); ctx.transform(1, 0, -k, 1, k * base, 0); ctx.drawImage(c, X, Y, NB.w * TS, NB.h * TS); ctx.restore();
+    } else ctx.drawImage(c, X, Y, NB.w * TS, NB.h * TS);
+  };
+}
+let sprWin = 0, sprSpent = 0;
+// pedaços do chão: em vez de jogar tudo fora quando enche, tira só os mais antigos
+function trimChunks(map, max) { while (map.size > max) map.delete(map.keys().next().value); }
+{
+  const _dg = drawGround;
+  drawGround = function (g, ox, oy, w, h, season) { trimChunks(CHUNKS, 360); return _dg(g, ox, oy, w, h, season); };
+  const _dgh = drawGroundHD;
+  drawGroundHD = function (...a) { trimChunks(HD_CHUNKS, 200); return _dgh(...a); };
+}
+
+// minijogos: o arquivo só é baixado quando a pessoa abre o cantinho dos jogos
+// (ou uns segundos depois de o jogo abrir, quando o celular está à toa)
+let jogosP = null;
+function needJogos() {
+  if (typeof MG !== 'undefined') return Promise.resolve();
+  if (jogosP) return jogosP;
+  jogosP = new Promise((ok, bad) => {
+    const sc = document.createElement('script'); sc.src = 'js/jogos.js';
+    sc.onload = () => {
+      for (const k of ['jogos', 'mg']) { const f = VMODALS[k]; MODALS[k] = HELP[k] ? arg => tipHTML(k) + f(arg) : f; }
+      for (const k of ['mgOpen', 'mgStart']) ACTIONS[k] = VACTIONS[k];
+      ok(); if (S && W.own) renderHUD();
+    };
+    sc.onerror = () => { jogosP = null; bad(); };
+    document.head.appendChild(sc);
+  });
+  return jogosP;
+}
+Object.assign(VMODALS, {
+  jogos(arg) { needJogos().then(() => { if (modal && modal.name === 'jogos') openModal('jogos', arg); }, () => toast('Sem internet para abrir os jogos agora 📶')); return '<h3>🎪 Cantinho dos jogos</h3><p class="center">Arrumando as barraquinhas... ⏳</p>'; },
+  mg(id) { needJogos().then(() => openModal('mg', id)); return '<p class="center">Carregando... ⏳</p>'; },
+});
+Object.assign(VACTIONS, { mgOpen: id => needJogos().then(() => openModal('mg', id)), mgStart: id => needJogos().then(() => ACTIONS.mgStart(id)) });
+const idleRun = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 15000 }) : setTimeout(f, 3000));
+
+// botões da esquerda: recolhidos (só o ícone) ou abertos
+function applyLeftCol() {
+  document.body.classList.toggle('lcmini', OPT.lcOpen !== true);
+  const b = document.querySelector('#lcToggle');
+  if (b) { b.innerHTML = OPT.lcOpen ? '◀<span>Recolher</span>' : '▶'; b.title = OPT.lcOpen ? 'Recolher os botões' : 'Mostrar os botões com o nome'; }
+}
+VACTIONS.lcToggle = () => { OPT.lcOpen = !OPT.lcOpen; saveOpt(); applyLeftCol(); };
+
 // coisas que só existem depois que o ui.js carregou
 var STATIC_EXTRA;
 function lateSetup() {
+  applyLeftCol();
+  setTimeout(() => idleRun(() => needJogos().catch(() => {})), 4000);
   for (const k of STATIC_EXTRA) STATIC_MODALS.add(k);
   for (const name in HELP) {
     const f = MODALS[name]; if (typeof f !== 'function') continue;
