@@ -985,7 +985,7 @@ function bldSprite(type, tier, lv, lit, snow, extra, part = '', cu = null) {
   });
 }
 function finishBld(b, type, part, bw, bh, up) {
-  if (!(typeof DECOS !== 'undefined' && DECOS[type] && DECOS[type].link && DECOS[type].flat)) b.outline(); // pedaços que se emendam ficam sem contorno
+  if (!(typeof DECOS !== 'undefined' && DECOS[type] && (DECOS[type].link && DECOS[type].flat || DECOS[type].paint))) b.outline(); // pedaços que se emendam ficam sem contorno
   if (!FLATP[type] && !part && !isDeco(type)) b.under(6 + bw / 2 + 4, up + bh - 1, bw * 0.56, 4);
   return { b, ax: 6, ay: up };
 }

@@ -141,6 +141,12 @@ function effectText(t, L) {
     case 'lago': return `${5 * L} 🍖 por minuto (metade no inverno)`;
     case 'padaria': return `${4 * L} 🍖 por minuto · +${Math.min(12, 4 + L)} de satisfação`;
     case 'taverna': return `+${Math.min(18, 4 + L)} de felicidade`;
+    case 'galinheiro': return `${L} 🥚 a cada ${FARM.galinheiro.min} min · guarda até ${FARM.galinheiro.cap + 2 * (L - 1)}`;
+    case 'curral': return `${L} 🥛 a cada ${FARM.curral.min} min · guarda até ${FARM.curral.cap + 2 * (L - 1)}`;
+    case 'aprisco': return `${L} 🧶 a cada ${FARM.aprisco.min} min · guarda até ${FARM.aprisco.cap + 2 * (L - 1)}`;
+    case 'cais': return `Viagens ${10 * (L - 1)}% mais rápidas e peixes raros mais fáceis`;
+    case 'mina': return 'Explore a caverna 3 vezes por dia';
+    case 'museu': return `${(10 + 10 * albumPagesDone()) * L} 🪙 de ingressos por hora`;
     case 'horta': return `Cresce ${Math.round(15 * (L - 1))}% mais rápido e rende ${Math.round(25 * (L - 1))}% a mais`;
     case 'escola': return `+${Math.round(Math.min(0.6, 0.05 * L) * 100)}% de XP`;
     case 'moinhoagua': return `${4 * L} 🍖 por minuto (metade no inverno)`;

@@ -59,6 +59,19 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **📔 Diário da vila:** linha do tempo dos momentos marcantes (primeira de cada construção, níveis, terras, casamentos, bebês, bichinhos, festas, regiões, colheitas, receitas), com uma foto automática da vila em cada um. Fica no 📖 Álbum.
 - **📱 Tela mais limpa:** a barra de cima tem só duas linhas (estação, clima e o nome da vila foram para a faixa que desliza), e os botões da esquerda ficam recolhidos só com o ícone; toque em ▶ para ver com o nome e em ◀ para recolher de novo.
 - **⚡ Mais leve:** árvores e pedras viram figurinhas prontas (o vento continua balançando), o chão é guardado aos pedaços conforme aparece na tela e os minijogos só são baixados quando você abre o cantinho dos jogos.
+- **🐔 Fazenda:** galinheiro, curral e aprisco com galinhas, vacas e ovelhas. Ovos, leite e lã viram omelete, queijo, pudim, bolo de fubá, canjica, panqueca e roupas de tricô.
+- **👶 Vida na vila:** crianças vão à escola de manhã e, quando crescem, seguem a profissão dos pais. Os aldeões fazem aniversário (o prato favorito no dia vale corações em dobro), pedem favores uns para os outros e bichinhos perdidos aparecem para adoção.
+- **🎉 Festas brasileiras:** bloquinho de Carnaval com confete, caça aos ovos de Páscoa, Dia das Crianças e quadrilha em volta da fogueira na festa junina.
+- **⛈️ Clima raro:** neblina de manhã e tempestades com raios que quebram cercas (é só consertar).
+- **⛵ Barco e ilha:** o cais na praia manda o barco pescar em alto-mar ou visitar a ilha dos tesouros.
+- **⛏️ Caverna:** na montanha, explore com a tocha, ache cristais e desça cada vez mais fundo.
+- **🗺️ Mapa do tesouro:** junte os 4 pedaços (caverna, ilha, conchas, pescaria) e cave no X.
+- **📖 Coleções novas:** insetos com rede de borboleta, conchas da praia, cristais, peixes do mar e receitas. O 🏛️ museu expõe tudo e cobra ingresso.
+- **🌸 Vila mais bonita do mês:** do dia 25 em diante os jurados dão nota e prêmios, com dicas do que melhorar.
+- **🛋️ Casas por dentro:** cama, mesa, tapete, quadro, planta e luz. Casa aconchegante deixa os moradores mais satisfeitos.
+- **🌼 Para pintar e enfeitar:** flores do campo, papoulas, grama alta, trevos e placas com nome que os aldeões comentam.
+- **🎞️ Modo foto:** esconde os botões, escolhe hora, clima e filtro e salva a imagem.
+- **📁 Backup automático:** no computador o jogo salva sozinho num arquivo que você escolhe; nos outros aparelhos ele lembra toda semana.
 - **🔤 Conforto:** tamanho do texto ajustável, 🔋 economia de bateria, ❓ ajuda rápida e uma dica na primeira vez que abre cada tela (tudo em ⚙️ Opções).
 - **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
 - **🌦️ Clima:** sol, nublado, garoa, chuva, neblina, vento e neve (no inverno), mudando a cada 25 minutos. O clima é igual para o casal e mexe no jogo: chuva rende mais comida, vento ajuda a lenha, neblina esconde mais baús. Depois da chuva pode sair **arco-íris 🌈**. Toque no clima no topo para ver a previsão.
@@ -118,7 +131,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v19'` em `sw.js` para `v20`, `v21`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v20'` em `sw.js` para `v21`, `v22`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 
@@ -149,6 +162,9 @@ js/praca.js           rios, coisas da praça e as construções moinho d'água, 
 js/regioes.js         regiões novas ao expandir (praia, montanha, pântano, bosque)
 js/horta.js           horta, cozinha, feira de sábado, festa da colheita e patos
 js/mais.js            pincel, aldeões usando a vila, roupas, diário, texto, bateria e ajuda
+js/fazenda.js         animais da fazenda, crianças, aniversários, favores, festas e clima raro
+js/explorar.js        barco, caverna, mapa do tesouro, coleções, museu, vila bonita, casas e placas
+js/ferramentas.js     modo foto, backup automático e avisos novos
 js/ui.js              painéis, controles de toque/mouse e loop do jogo
 sw.js                 service worker (funciona offline)
 manifest.webmanifest  dados de instalação do app

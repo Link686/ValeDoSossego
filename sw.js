@@ -1,6 +1,6 @@
 // Service worker: deixa o jogo abrir offline. Aumente a versão a cada publicação.
-const CACHE = 'sossego-v19';
-const FILES = ['./', 'index.html', 'style.css', 'js/data.js', 'js/world.js', 'js/sim.js', 'js/extras.js', 'js/render.js', 'js/pixel.js', 'js/deco.js', 'js/vida.js', 'js/vidadraw.js', 'js/som.js', 'js/vidaui.js', 'js/jogos.js', 'js/praca.js', 'js/regioes.js', 'js/horta.js', 'js/mais.js', 'js/ui.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'sossego-v20';
+const FILES = ['./', 'index.html', 'style.css', 'js/data.js', 'js/world.js', 'js/sim.js', 'js/extras.js', 'js/render.js', 'js/pixel.js', 'js/deco.js', 'js/vida.js', 'js/vidadraw.js', 'js/som.js', 'js/vidaui.js', 'js/jogos.js', 'js/praca.js', 'js/regioes.js', 'js/horta.js', 'js/mais.js', 'js/fazenda.js', 'js/explorar.js', 'js/ferramentas.js', 'js/ui.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   // cache: 'reload' = baixa direto do site, sem reaproveitar arquivo velho do navegador
