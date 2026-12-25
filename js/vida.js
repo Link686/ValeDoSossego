@@ -255,7 +255,7 @@ const LIKES = {
   flores:  { n: 'flores',        e: '🌷', ok: () => S.blds.filter(b => DECOS[b.t] && DECOS[b.t].g === 'flor').length >= 3 },
   arvores: { n: 'árvores',       e: '🌳', ok: () => S.blds.filter(b => DECOS[b.t] && DECOS[b.t].g === 'arv').length >= 3 },
   animais: { n: 'bichinhos',     e: '🐾', ok: () => S.pets.length + S.cats.length >= 2 },
-  musica:  { n: 'música',        e: '🎵', ok: () => built('taverna').length > 0 || built('coreto').length > 0 },
+  musica:  { n: 'música',        e: '🎵', ok: () => built('taverna').length > 0 || built('coreto').length > 0 || built('teatro').length > 0 || S.blds.some(b => b.t === 'epalco') },
   doces:   { n: 'doces e pão',   e: '🍰', ok: () => built('padaria').length > 0 },
   chuva:   { n: 'dias de chuva', e: '🌧️', ok: () => isRaining() },
   sol:     { n: 'dias de sol',   e: '☀️', ok: () => weatherNow().k === 'sol' },
@@ -263,7 +263,7 @@ const LIKES = {
   festa:   { n: 'festas',        e: '🎉', ok: () => feastOn() || !!eventToday() },
   pescar:  { n: 'pescaria',      e: '🎣', ok: () => built('lago').length > 0 },
   livros:  { n: 'livros',        e: '📚', ok: () => built('escola').length > 0 },
-  agua:    { n: 'fontes e lagos', e: '⛲', ok: () => S.blds.some(b => b.t === 'efonte' || b.t === 'elaguinho' || b.t === 'lago') },
+  agua:    { n: 'fontes, rios e lagos', e: '⛲', ok: () => S.blds.some(b => b.t === 'elaguinho' || b.t === 'lago' || (DECOS[b.t] && DECOS[b.t].agua)) },
 };
 const LIKE_KEYS = Object.keys(LIKES);
 const TRAITS = ['Sonhador(a)', 'Brincalhão(ona)', 'Caprichoso(a)', 'Comilão(ona)', 'Dorminhoco(a)', 'Aventureiro(a)', 'Romântico(a)', 'Tímido(a)', 'Falante', 'Curioso(a)', 'Esportista', 'Artista'];

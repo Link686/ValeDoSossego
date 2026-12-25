@@ -188,13 +188,13 @@ const techLv = k => S.tech[k] || 0;
 const popCap = () => 5 + 2 * (cLv() - 1) + built('casa').reduce((a, b) => a + 3 + Math.floor((b.l - 1) / 2), 0);
 const storageAt = c => 700 + 250 * c * c;
 const storageCap = () => storageAt(cLv()) + built('armazem').reduce((a, b) => a + 600 * b.l, 0);
-const builders = () => Math.min(5, 1 + Math.floor(cLv() / 3));
+const builders = () => Math.min(5, 1 + Math.floor(cLv() / 3)) + prefExtra();
 const inConstruction = () => S.blds.filter(b => b.up);
 const beleza = () => S.blds.reduce((a, b) => a + (BUILDINGS[b.t].deco && b.l ? BUILDINGS[b.t].deco * b.l : 0), 0);
 const feastOn = () => S.feastEnd > now();
 const farmSlots = b => Math.min(6, 1 + b.l);
 const carryCap = () => 10 + 3 * techLv('mochila');
-const walkSpeed = () => 1.8 * (1 + 0.08 * techLv('botas')) * seasonWalk();
+const walkSpeed = () => 1.8 * (1 + 0.08 * techLv('botas')) * seasonWalk() * (1 + stableBoost());
 const idleCount = () => S.pop - RES_KEYS.reduce((a, k) => a + S.jobs[k], 0) - expAway();
 const orderSlots = () => Math.min(6, 2 + maxLvType('mercado'));
 const villageLevelOf = blds => blds.reduce((a, b) => a + (isDeco(Array.isArray(b) ? b[0] : b.t) ? 0 : Array.isArray(b) ? b[3] : b.l), 0) - START_BLDS.length + 1;
@@ -208,7 +208,7 @@ function gatherMult(res) {
   return m;
 }
 const fishK = () => (seasonOf() === 'inverno' ? 0.5 : 1);
-const curralRate = () => (built('curral').reduce((a, b) => a + 6 * b.l, 0) + built('padaria').reduce((a, b) => a + 4 * b.l, 0) + built('lago').reduce((a, b) => a + 5 * b.l, 0) * fishK()) * Math.max(0.5, 1 + seasonBonus('comida') * 0.5) * (1 + relicBonus('curral')); // comida por minuto
+const curralRate = () => (built('curral').reduce((a, b) => a + 6 * b.l, 0) + built('padaria').reduce((a, b) => a + 4 * b.l, 0) + built('lago').reduce((a, b) => a + 5 * b.l, 0) * fishK() + millRate()) * Math.max(0.5, 1 + seasonBonus('comida') * 0.5) * (1 + relicBonus('curral')); // comida por minuto
 const trainCost = () => ({ comida: 50 + 12 * S.pop });
 const trainTime = () => Math.round((40 + 8 * S.pop) / (1 + 0.1 * (cLv() - 1))) * 1000;
 

@@ -55,7 +55,7 @@ function drawWorld(ctx, cw, ch, t, dpr) {
   for (const n of decoTrees(x0 - 1, y0 - 1, x1 + 1, y1 + 2)) items.push({ y: n.y + 0.9, f: () => drawNode(ctx, n, t, season) });
   for (const b of W.blds) {
     const D = BUILDINGS[b.t];
-    const flat = b.l > 0 && (b.t === 'curral' || b.t === 'fazenda' || b.t === 'jardim');
+    const flat = b.l > 0 && (b.t === 'curral' || b.t === 'fazenda' || b.t === 'jardim' || (DECOS[b.t] && DECOS[b.t].flat));
     if (inView(b.x, b.y, 4)) items.push({ y: flat ? b.y + 0.2 : b.y + D.h, f: () => drawBld(ctx, b, t) });
   }
   for (const v of W.vill) if (!v.away && inView(v.x, v.y)) items.push({ y: v.y, f: () => drawVillHD(ctx, v, t) });

@@ -44,6 +44,9 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **😊 Felicidade e 👍 Satisfação:** a satisfação vem das necessidades (comida guardada, casas com espaço, poço, ferramentas, folga, lareira no inverno). A felicidade vem da alegria (beleza, festas, eventos, gatinhos, Caramelo, Coreto, clima). Juntas mudam a coleta de −15% a +15%. Com a vila bem feliz, **famílias novas se mudam** sozinhas de vez em quando.
 - **✋ Mover recursos:** toque em qualquer recurso dentro das suas terras (árvore, arbusto, rochas, veio de ferro ou de ouro) e em **✋ Mover**. Ele vai para onde você quiser, sem custo, com o mesmo jeitinho e com o que ainda sobrava para coletar.
 - **🌸 Decoração:** em Construir → **Decoração** há mais de 50 enfeites: árvores de vários tipos e cores (com frutas, com flores, palmeiras, pinheiros, salgueiro, ipês), canteiros de flores, bancos, postes, bica d'água, fonte, chafariz grande, laguinho de patos, cercas e caminhos que se emendam sozinhos, bandeirinhas e muito mais. Ficam prontos na hora, dá para colocar vários seguidos, mover, virar ou guardar (volta metade do custo).
+- **🌊 Rios e água** (Decoração → Rios e água): riacho que se emenda sozinho (desenhe o rio do jeito que quiser), pontes de madeira e de pedra que entram no meio do rio, cachoeira, taboas e juncos e píer com barquinho. O riacho conta como água fresca.
+- **🏛️ Praça** (Decoração → Praça): piso da praça, canteiro redondo, relógio que mostra a hora de verdade, mastro com bandeira, pombinhos, carrinhos de pipoca e de sorvete, barraca de feira, banca de jornal, mesa de xadrez e palquinho com músicos.
+- **🏗️ Mais construções:** 💧 Moinho d'água (a roda gira e faz comida sozinho), 🐴 Estábulo (aldeões até 30% mais rápidos), 🏛️ Prefeitura (+1 construtor, +2 no nível 5) e 🎭 Teatro (muita felicidade).
 - **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
 - **🌦️ Clima:** sol, nublado, garoa, chuva, neblina, vento e neve (no inverno), mudando a cada 25 minutos. O clima é igual para o casal e mexe no jogo: chuva rende mais comida, vento ajuda a lenha, neblina esconde mais baús. Depois da chuva pode sair **arco-íris 🌈**. Toque no clima no topo para ver a previsão.
 - **🌠 Estrelas cadentes:** à noite passam estrelas. Toque nelas para fazer um pedido e ganhar um presente (até 5 por noite). Em datas especiais e no Ano Novo tem **🎆 fogos**.
@@ -102,7 +105,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v16'` em `sw.js` para `v17`, `v18`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v17'` em `sw.js` para `v18`, `v19`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 
@@ -129,6 +132,7 @@ js/vidadraw.js        desenho do clima, bichinhos e enfeites de época (nos dois
 js/som.js             música e sons (WebAudio, sem arquivos)
 js/vidaui.js          telas da pescaria, bichinhos, aldeões, álbum, tesouro, foto, zoom e avisos
 js/jogos.js           cantinho dos jogos e os minijogos
+js/praca.js           rios, coisas da praça e as construções moinho d'água, estábulo, prefeitura e teatro
 js/ui.js              painéis, controles de toque/mouse e loop do jogo
 sw.js                 service worker (funciona offline)
 manifest.webmanifest  dados de instalação do app

@@ -87,7 +87,8 @@ function decoNb(b) {
     NBmap = new Map(); for (const o of W.blds) if (isDeco(o.t)) NBmap.set(o.x + ',' + o.y, o.t);
     NBsrc = W.blds; NBver = worldVer;
   }
-  const same = (dx, dy) => NBmap.get((b.x + dx) + ',' + (b.y + dy)) === b.t;
+  const lg = t => (t && DECOS[t] && DECOS[t].lg) || t, me = lg(b.t);
+  const same = (dx, dy) => lg(NBmap.get((b.x + dx) + ',' + (b.y + dy))) === me;
   return (same(0, -1) ? 1 : 0) | (same(1, 0) ? 2 : 0) | (same(0, 1) ? 4 : 0) | (same(-1, 0) ? 8 : 0);
 }
 const decoExtra = b => (DECOS[b.t].link ? decoNb(b) : Math.floor(hash2(b.x, b.y, 55) * 4) + (DECOS[b.t].fr && typeof fruitRipe === 'function' && !fruitRipe(b) ? 8 : 0));

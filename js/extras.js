@@ -396,6 +396,8 @@ function moodInfo() {
   if (pets) fel.push({ e: '🐾', n: 'Bichinhos felizes (gatos e carinho no Caramelo)', v: Math.min(15, pets) });
   if (S.blds.some(b => b.t === 'coreto' && b.l > 0)) fel.push({ e: '💕', n: 'Amor no ar (Coreto)', v: Math.min(12, 4 + S.loveClaimed * 2) });
   if (built('taverna').length) fel.push({ e: '🍺', n: 'Cantoria na taverna', v: Math.min(18, 4 + maxLvType('taverna')) });
+  if (built('teatro').length) fel.push({ e: '🎭', n: 'Espetáculos no teatro', v: Math.min(22, 6 + maxLvType('teatro')) });
+  if (built('prefeitura').length) sat.push({ e: '🏛️', n: 'Prefeitura organizada', v: Math.min(8, 2 + maxLvType('prefeitura')) });
   if (built('capela').length) fel.push({ e: '⛪', n: 'Sinos da capela', v: Math.min(14, 6 + maxLvType('capela')) });
   const se = seasonOf();
   if (se === 'primavera' || se === 'verao') fel.push({ e: SEASONS[se].e, n: 'Clima gostoso', v: 5 });

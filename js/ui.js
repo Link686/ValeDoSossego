@@ -38,7 +38,7 @@ const JOB_ACT = { comida: 'colhendo comida', madeira: 'cortando lenha', pedra: '
 // ======================================================
 // HUD
 // ======================================================
-let lastTopHTML = '', touchingRes = false, resScrollT = 0;
+let lastTopHTML = '', touchingRes = false, resScrollT = -1e9;
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#top .res')) touchingRes = true; }, true);
 document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('#top .res')) touchingRes = true; }, { capture: true, passive: true });
 const resUp = () => { if (touchingRes) { touchingRes = false; resScrollT = performance.now(); } };
@@ -138,6 +138,10 @@ function effectText(t, L) {
     case 'padaria': return `${4 * L} 🍖 por minuto · +${Math.min(12, 4 + L)} de satisfação`;
     case 'taverna': return `+${Math.min(18, 4 + L)} de felicidade`;
     case 'escola': return `+${Math.round(Math.min(0.6, 0.05 * L) * 100)}% de XP`;
+    case 'moinhoagua': return `${4 * L} 🍖 por minuto (metade no inverno)`;
+    case 'estabulo': return `Aldeões +${Math.round(Math.min(0.3, 0.03 * L) * 100)}% mais rápidos`;
+    case 'prefeitura': return `+${L >= 5 ? 2 : 1} construtor(es) · +${Math.min(8, 2 + L)} de satisfação`;
+    case 'teatro': return `+${Math.min(22, 6 + L)} de felicidade`;
   }
   return '';
 }
