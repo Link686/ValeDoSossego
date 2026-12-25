@@ -458,3 +458,10 @@ body.photomode.phhide #photobar { opacity: .08; }
 .floatbtn.fz-boat { background: linear-gradient(135deg, #bfe6ff, #fff3c8); }
 .floatbtn.fz-tmap { background: linear-gradient(135deg, #f4e2b0, #e8c07a); }
 .floatbtn.fz-beauty { background: linear-gradient(135deg, #ffd0e8, #e8f6c8); }
+/* laço do casal */
+.laco.on { box-shadow: 0 0 0 2px #7ad08a inset; }
+.lacost { margin: 6px 0; font-weight: 700; }
+.lacocode { font-size: 22px; letter-spacing: 2px; font-family: ui-monospace, monospace; user-select: all; }
+.laco .row input { flex: 1; min-width: 0; }
+#bottom [data-v="casal"].lacolive > span { position: relative; }
+#bottom [data-v="casal"].lacolive > span::after { content: ''; position: absolute; right: -4px; bottom: 0; width: 9px; height: 9px; border-radius: 50%; background: #3cc85a; box-shadow: 0 0 0 2px #fff; }

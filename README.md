@@ -72,6 +72,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **🌼 Para pintar e enfeitar:** flores do campo, papoulas, grama alta, trevos e placas com nome que os aldeões comentam.
 - **🎞️ Modo foto:** esconde os botões, escolhe hora, clima e filtro e salva a imagem.
 - **📁 Backup automático:** no computador o jogo salva sozinho num arquivo que você escolhe; nos outros aparelhos ele lembra toda semana.
+- **💞 Laço do casal:** conexão direta entre as duas vilas, sem servidor do jogo (WebRTC com PeerJS). Quem cria o laço vira o anfitrião com um endereço fixo; o outro digita o código uma vez e, dali em diante, os dois se conectam sozinhos sempre que abrem o jogo. Pontos de amor, beijos, bilhetes e presentes chegam na hora, e o que for mandado com o outro fora fica guardado até ele voltar.
 - **🔤 Conforto:** tamanho do texto ajustável, 🔋 economia de bateria, ❓ ajuda rápida e uma dica na primeira vez que abre cada tela (tudo em ⚙️ Opções).
 - **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
 - **🌦️ Clima:** sol, nublado, garoa, chuva, neblina, vento e neve (no inverno), mudando a cada 25 minutos. O clima é igual para o casal e mexe no jogo: chuva rende mais comida, vento ajuda a lenha, neblina esconde mais baús. Depois da chuva pode sair **arco-íris 🌈**. Toque no clima no topo para ver a previsão.
@@ -131,7 +132,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v20'` em `sw.js` para `v21`, `v22`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v21'` em `sw.js` para `v22`, `v23`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 
@@ -165,6 +166,7 @@ js/mais.js            pincel, aldeões usando a vila, roupas, diário, texto, ba
 js/fazenda.js         animais da fazenda, crianças, aniversários, favores, festas e clima raro
 js/explorar.js        barco, caverna, mapa do tesouro, coleções, museu, vila bonita, casas e placas
 js/ferramentas.js     modo foto, backup automático e avisos novos
+js/casal.js           laço do casal: conexão direta e permanente entre as duas vilas
 js/ui.js              painéis, controles de toque/mouse e loop do jogo
 sw.js                 service worker (funciona offline)
 manifest.webmanifest  dados de instalação do app

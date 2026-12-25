@@ -319,7 +319,7 @@ const HELP = {
   aldeoes: 'Seus moradores. Escolha quem trabalha em quê (comida, madeira, pedra...). Toque num aldeão para ver do que ele gosta, mudar o nome ou vestir uma roupa.',
   pedidos: 'Pedidos de entrega: junte os recursos pedidos e entregue para ganhar ouro e XP.',
   missoes: 'Missões da história, a missão do dia e o desafio da semana. Cada uma dá prêmios.',
-  casal: 'O cantinho do casal: escolham um par em 👥 Amigos e doem recursos juntos para o Projeto do Casal.',
+  casal: 'O cantinho do casal: façam o 💞 laço uma vez e as duas vilas se conectam sozinhas sempre que estiverem abertas. Depois é só doar juntos para o Projeto do Casal.',
   expandir: 'Compre mais terra ao redor da vila. Bem longe do centro tem regiões novas: praia, montanha, pântano e bosque.',
   bld: 'Aqui você melhora a construção, muda de lugar, personaliza cores e vê o que ela faz.',
   node: 'Um recurso natural. Os aldeões que trabalham com esse recurso vêm buscar sozinhos. Você também pode mudá-lo de lugar.',
