@@ -194,7 +194,7 @@ const beleza = () => S.blds.reduce((a, b) => a + (BUILDINGS[b.t].deco && b.l ? B
 const feastOn = () => S.feastEnd > now();
 const farmSlots = b => Math.min(6, 1 + b.l);
 const carryCap = () => 10 + 3 * techLv('mochila');
-const walkSpeed = () => 1.8 * (1 + 0.08 * techLv('botas')) * seasonWalk() * (1 + stableBoost());
+const walkSpeed = () => 1.8 * (1 + 0.08 * techLv('botas')) * seasonWalk() * (1 + stableBoost()) * buffWalk();
 const idleCount = () => S.pop - RES_KEYS.reduce((a, k) => a + S.jobs[k], 0) - expAway();
 const orderSlots = () => Math.min(6, 2 + maxLvType('mercado'));
 const villageLevelOf = blds => blds.reduce((a, b) => a + (isDeco(Array.isArray(b) ? b[0] : b.t) ? 0 : Array.isArray(b) ? b[3] : b.l), 0) - START_BLDS.length + 1;

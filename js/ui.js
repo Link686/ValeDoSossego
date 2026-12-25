@@ -137,6 +137,7 @@ function effectText(t, L) {
     case 'lago': return `${5 * L} 🍖 por minuto (metade no inverno)`;
     case 'padaria': return `${4 * L} 🍖 por minuto · +${Math.min(12, 4 + L)} de satisfação`;
     case 'taverna': return `+${Math.min(18, 4 + L)} de felicidade`;
+    case 'horta': return `Cresce ${Math.round(15 * (L - 1))}% mais rápido e rende ${Math.round(25 * (L - 1))}% a mais`;
     case 'escola': return `+${Math.round(Math.min(0.6, 0.05 * L) * 100)}% de XP`;
     case 'moinhoagua': return `${4 * L} 🍖 por minuto (metade no inverno)`;
     case 'estabulo': return `Aldeões +${Math.round(Math.min(0.3, 0.03 * L) * 100)}% mais rápidos`;

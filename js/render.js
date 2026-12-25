@@ -55,7 +55,7 @@ function drawWorld(ctx, cw, ch, t, dpr) {
   for (const n of decoTrees(x0 - 1, y0 - 1, x1 + 1, y1 + 2)) items.push({ y: n.y + 0.9, f: () => drawNode(ctx, n, t, season) });
   for (const b of W.blds) {
     const D = BUILDINGS[b.t];
-    const flat = b.l > 0 && (b.t === 'curral' || b.t === 'fazenda' || b.t === 'jardim' || (DECOS[b.t] && DECOS[b.t].flat));
+    const flat = b.l > 0 && (b.t === 'curral' || b.t === 'fazenda' || b.t === 'jardim' || b.t === 'horta' || (DECOS[b.t] && DECOS[b.t].flat));
     if (inView(b.x, b.y, 4)) items.push({ y: flat ? b.y + 0.2 : b.y + D.h, f: () => drawBld(ctx, b, t) });
   }
   for (const v of W.vill) if (!v.away && inView(v.x, v.y)) items.push({ y: v.y, f: () => drawVillHD(ctx, v, t) });
@@ -1309,7 +1309,8 @@ function drawVillager(ctx, v, t) {
   ctx.fillStyle = v.skin; ctx.beginPath(); ctx.arc(px, py - 14.5 - bob, 3.8, 0, 7); ctx.fill();
   ctx.fillStyle = v.hair; ctx.beginPath(); ctx.arc(px, py - 15.5 - bob, 3.8, Math.PI, 0); ctx.fill();
   if (v.girl) { ctx.fillRect(px - v.dir * 4.2, py - 15.5 - bob, 1.8, 5); }
-  if (v.hatC) { ctx.fillStyle = v.hatC; ctx.beginPath(); ctx.ellipse(px, py - 17.5 - bob, 6, 1.8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(px - 3.5, py - 17.5 - bob); ctx.lineTo(px + v.dir, py - 25 - bob); ctx.lineTo(px + 3.5, py - 17.5 - bob); ctx.fill(); }
+  if (v.hatT && !v.site) hatHD(ctx, v.hatT, px, py - 17.5 - bob, v.dir);
+  else if (v.hatC) { ctx.fillStyle = v.hatC; ctx.beginPath(); ctx.ellipse(px, py - 17.5 - bob, 6, 1.8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(px - 3.5, py - 17.5 - bob); ctx.lineTo(px + v.dir, py - 25 - bob); ctx.lineTo(px + 3.5, py - 17.5 - bob); ctx.fill(); }
   else if (!v.job && !v.site) { ctx.fillStyle = '#e3c16f'; ctx.beginPath(); ctx.ellipse(px, py - 17.5 - bob, 5.5, 1.6, 0, 0, 7); ctx.fill(); ctx.fillRect(px - 2.5, py - 20.5 - bob, 5, 3); }
   else if (v.site) { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(px, py - 16.5 - bob, 4, Math.PI, 0); ctx.fill(); }
   ctx.fillStyle = '#2a2a2a'; ctx.fillRect(px + v.dir * 1.5 - 0.6, py - 15 - bob, 1.2, 1.2);

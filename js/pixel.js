@@ -1040,6 +1040,17 @@ function villSprite(skin, hair, shirt, pants, girl, hat, frame, dir) {
     // chapéus
     if (hat === 'palha') { b.r(1, y0, 10, 1, THATCH[4]); b.r(3, y0 - 2, 6, 2, THATCH[3]); b.r(3, y0 - 1, 6, 1, RED[3]); b.p(1, y0, THATCH[5]); }
     else if (hat === 'capacete') { b.r(3, y0 - 2, 6, 3, GOLDR[4]); b.r(4, y0 - 2, 2, 1, GOLDR[5]); b.r(2, y0, 8, 1, GOLDR[3]); }
+    else if (hat === 'bone') { b.r(3, y0 - 2, 6, 2, RED[3]); b.r(4, y0 - 2, 2, 1, RED[4]); b.r(8, y0, 3, 1, RED[2]); b.p(6, y0 - 2, WHITE[5]); }
+    else if (hat === 'cartola') { b.r(3, 0, 6, 2, '#2c2c38'); b.r(3, 1, 6, 1, RED[3]); b.r(2, y0, 8, 1, '#1a1a22'); }
+    else if (hat === 'flores') { [PINK[4], GOLDR[4], WHITE[5], '#b28cff', PINK[4], GREEN[4]].forEach((c, i) => b.p(3 + i, y0 - (i === 0 || i === 5 ? 0 : 1), c)); }
+    else if (hat === 'gorro') { b.r(3, y0 - 2, 6, 2, BLUE[3]); b.r(3, y0 - 1, 6, 1, RED[3]); b.r(3, y0, 6, 1, WHITE[5]); b.p(6, 0, WHITE[5]); }
+    else if (hat === 'laco') { b.r(2, y0, 2, 2, PINK[4]); b.p(4, y0, PINK[3]); b.r(5, y0 - 1, 1, 1, PINK[4]); }
+    else if (hat === 'coroa') { b.r(3, y0 - 1, 6, 2, GOLDR[4]); b.p(3, y0 - 2, GOLDR[5]); b.p(6, y0 - 2, GOLDR[5]); b.p(8, y0 - 2, GOLDR[5]); b.p(5, y0, RED[4]); }
+    else if (hat === 'pirata') { b.r(2, y0 - 1, 8, 2, '#22222c'); b.r(4, y0 - 2, 4, 1, '#22222c'); b.p(6, y0 - 1, WHITE[5]); }
+    else if (hat === 'chef') { b.r(3, 0, 6, 3, WHITE[5]); b.r(3, y0, 6, 1, WHITE[4]); b.p(4, 0, WHITE[4]); }
+    else if (hat === 'abobora') { b.r(3, y0 - 2, 6, 3, '#e0802a'); b.p(5, y0 - 2, '#f39a2a'); b.p(7, y0 - 1, '#f39a2a'); b.p(6, 0, GREEN[3]); }
+    else if (hat === 'cowboy') { b.r(1, y0, 10, 1, WOOD[2]); b.r(3, y0 - 2, 6, 2, WOOD[3]); b.r(3, y0 - 1, 6, 1, WOOD[1]); }
+    else if (hat === 'festa') { b.poly([[3, y0], [9, y0], [6, y0 - 4]], '#b28cff'); b.p(6, 0, GOLDR[4]); b.p(5, y0 - 1, GOLDR[4]); }
     else if (hat && hat[0] === '#') { const HR = rampOf(hat); b.r(1, y0, 10, 1, HR[2]); b.poly([[3, y0], [9, y0], [6 + 1, y0 - 6]], HR[3]); b.p(5, y0 - 2, HR[4]); b.p(6, y0 - 4, HR[4]); }
     if (dir < 0) { const m = b.meta; b = b.flipped(); b.meta = m; }
     b.outline();
@@ -1070,7 +1081,7 @@ function drawVillagerP(g, v, t, extra = {}) {
   const X = Math.round(v.x * PT), Y = Math.round(v.y * PT), dir = v.dir < 0 ? -1 : 1;
   const frame = v.moving ? Math.floor(v.phase / (Math.PI / 2)) & 3 : 0;
   const shirt = v.shirt || (v.site ? '#e8862a' : v.job ? JOBS[v.job].color : '#d8d0bc');
-  const hat = v.hatC || (v.site ? 'capacete' : !v.job ? 'palha' : '');
+  const hat = v.site ? (v.hatC || 'capacete') : v.hatT || v.hatC || (!v.job ? 'palha' : '');
   const pants = v.site ? '#6a4a2e' : v.job === 'comida' ? '#5a6a2e' : '#3e4a6a';
   const bob = v.moving ? (frame & 1) : (v.act ? Math.floor(t * 6 + (v.i || 0)) & 1 : 0);
   const s = villSprite(v.skin, v.hair, shirt, pants, !!v.girl, hat, frame, dir);

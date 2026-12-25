@@ -56,8 +56,10 @@ function hdRiverBase(ctx, px, py, nb, t, winter, seed) {
   };
   ctx.fillStyle = '#a88d5e'; for (const r of rects(0)) ctx.fillRect(...r);
   ctx.fillStyle = '#c4a874'; for (const r of rects(1.5)) ctx.fillRect(...r);
-  ctx.fillStyle = winter ? '#bcd3ea' : '#2f7fb8'; for (const r of rects(3)) ctx.fillRect(...r);
-  ctx.fillStyle = winter ? '#e3eefa' : '#4a9fd0'; for (const r of rects(5)) ctx.fillRect(...r);
+  const wet = !winter && typeof isRaining === 'function' && isRaining();
+  ctx.fillStyle = winter ? '#bcd3ea' : '#2f7fb8'; for (const r of rects(wet ? 2 : 3)) ctx.fillRect(...r);
+  ctx.fillStyle = winter ? '#e3eefa' : '#4a9fd0'; for (const r of rects(wet ? 3.5 : 5)) ctx.fillRect(...r);
+  if (wet) { ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 0.7; for (let i = 0; i < 3; i++) { const k = (t * 1.3 + hash2(seed, i, 77)) % 1; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(px + 9 + hash2(i, seed, 78) * 14, py + 9 + hash2(seed, i, 79) * 14, 1 + k * 3, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1; }
   if (winter) { ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(px + 11, py + 12, 6, 1.5); ctx.fillRect(px + 15, py + 19, 5, 1.5); return; }
   const dir = riverDir(nb);
   ctx.fillStyle = 'rgba(255,255,255,.55)';
@@ -349,6 +351,7 @@ for (const k in PXP) BLD[k] = PXP[k];
         else { if ((a < 4 && !Wst) || (a > 11 && !Ee)) continue; pr(g, ox + 6 + a, oy + (UPH[b.t] || 2) + o - 4, 2, 1, '#a8e2f6'); }
       }
     }
+    if (m.flow && typeof isRaining === 'function' && isRaining()) { const f = Math.floor(t * 5); for (let i = 0; i < 2; i++) { const h = (f + i * 7 + b.x * 5 + b.y * 3) % 23; if (h < 6) pr(g, b.x * PT + 4 + (h * 5) % 9, b.y * PT + 4 + (h * 3) % 8, 2 + (h & 1), 1, 'rgba(255,255,255,.6)'); } }
     if (m.fall) { const [x, y, w, h, pool] = m.fall, f = Math.floor(t * 14); for (let i = 0; i < w; i += 2) for (let k = 0; k < 3; k++) pr(g, ox + x + i, oy + y + ((f + i * 3 + k * 6) % h), 1, 2, '#ffffff'); for (let i = 0; i < 5; i++) pr(g, ox + x - 4 + ((f + i * 4) % (w + 8)), oy + pool - 1 + (i % 2), 2, 1, '#ffffff'); }
     if (m.bflag) { const [x, y] = m.bflag, f = Math.floor(t * 4 + b.x) & 1; for (let i = 0; i < 9; i++) { const dy = (f ? [0, 0, 1, 1, 1, 0, 0, 0, 1] : [0, 1, 1, 0, 0, 0, 1, 1, 0])[i]; for (let j = 0; j < 6; j++) { const d = Math.abs(i - 4) / 4 + Math.abs(j - 2.5) / 2.5; pr(g, ox + x + i, oy + y + dy + j, 1, 1, i >= 3 && i <= 5 && j >= 2 && j <= 3 ? '#2f5aa8' : d < 1 ? '#f6d32a' : '#2f9a4a'); } } }
     if (m.birds) { const [x, y] = m.birds; for (let i = 0; i < 4; i++) { const peck = Math.sin(t * 5 + i * 1.7) > 0.6 ? 1 : 0, bx = ox + x - 7 + i * 4, byy = oy + y - (i % 2) * 3; pr(g, bx, byy, 3, 2, i === 2 ? '#e8e4dc' : '#8f96a3'); pr(g, bx + (i % 2 ? -1 : 3), byy - 1 + peck, 1, 1, '#5aa08a'); pr(g, bx + 1, byy + 2, 1, 1, '#e88a5a'); } }

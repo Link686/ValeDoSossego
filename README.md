@@ -47,6 +47,17 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
 - **🌊 Rios e água** (Decoração → Rios e água): riacho que se emenda sozinho (desenhe o rio do jeito que quiser), pontes de madeira e de pedra que entram no meio do rio, cachoeira, taboas e juncos e píer com barquinho. O riacho conta como água fresca.
 - **🏛️ Praça** (Decoração → Praça): piso da praça, canteiro redondo, relógio que mostra a hora de verdade, mastro com bandeira, pombinhos, carrinhos de pipoca e de sorvete, barraca de feira, banca de jornal, mesa de xadrez e palquinho com músicos.
 - **🏗️ Mais construções:** 💧 Moinho d'água (a roda gira e faz comida sozinho), 🐴 Estábulo (aldeões até 30% mais rápidos), 🏛️ Prefeitura (+1 construtor, +2 no nível 5) e 🎭 Teatro (muita felicidade).
+- **🖌️ Pincel de construção:** ao colocar um enfeite, toque em 🖌️ e arraste o dedo para pintar riacho, caminho, cerca ou piso de uma vez; 🧽 apaga arrastando (o que acabou de pintar volta inteiro). Em cada construção tem 🔁 "construir outro igual".
+- **🪑 Aldeões usando a vila:** quem está de folga senta nos bancos, joga xadrez, faz fila na pipoca e no sorvete, lê jornal, pesca no píer, olha as fontes, dá milho aos pombos e, à noite, dança no palquinho e no coreto.
+- **🥕 Horta com sementes:** escolha alface, cenoura, milho, tomate, morango, abóbora ou girassol; cada uma tem seu tempo e sua estação (fora dela cresce na metade da velocidade). A plantação aparece crescendo no mapa; toque para colher.
+- **🍳 Cozinha e receitas:** a padaria e a taverna transformam o que vem da horta, das frutas e da pescaria em pão, bolo, torta, geleia, suco, salada, sopa, pamonha, peixe assado e pipoca. Sirva para a vila (bônus por um tempo) ou dê de presente para um aldeão (amizade). Tudo fica na 🧺 Despensa.
+- **🧺 Feira de sábado:** barraquinhas na praça com ofertas especiais (adubo mágico, ingredientes, roupas, recursos baratos) e mais visitantes.
+- **🎃 Festa da colheita:** dos dias 20 a 22 de todo mês a horta rende 50% a mais, e tem o concurso da maior abóbora.
+- **🦆 Patos e peixes:** patinhos (às vezes com filhotes) nadam no riacho e nos lagos, peixes pulam de vez em quando, e na chuva o rio enche.
+- **👒 Roupas e chapéus:** 12 chapéus e 12 camisas para vestir os aldeões e um chapéu para o seu retrato. Ganhe em missões, minijogos, na feira, no concurso e a cada 3 níveis.
+- **🧭 Regiões novas ao expandir:** 🏖️ praia a leste (coqueiros, conchinhas que dão ouro e o mar), ⛰️ montanha ao norte (pedra, ferro, ouro e pinheiros), 🐸 pântano ao sul (poças e cogumelos) e 🌲 bosque fundo a oeste.
+- **📔 Diário da vila:** linha do tempo dos momentos marcantes (primeira de cada construção, níveis, terras, casamentos, bebês, bichinhos, festas, regiões, colheitas, receitas), com uma foto automática da vila em cada um. Fica no 📖 Álbum.
+- **🔤 Conforto:** tamanho do texto ajustável, 🔋 economia de bateria, ❓ ajuda rápida e uma dica na primeira vez que abre cada tela (tudo em ⚙️ Opções).
 - **🎨 Personalizar construções:** toque numa construção e em **🎨 Personalizar** para escolher a cor do telhado e das paredes, usar o visual de um nível mais baixo ou virar para o outro lado. É grátis e os amigos veem igual.
 - **🌦️ Clima:** sol, nublado, garoa, chuva, neblina, vento e neve (no inverno), mudando a cada 25 minutos. O clima é igual para o casal e mexe no jogo: chuva rende mais comida, vento ajuda a lenha, neblina esconde mais baús. Depois da chuva pode sair **arco-íris 🌈**. Toque no clima no topo para ver a previsão.
 - **🌠 Estrelas cadentes:** à noite passam estrelas. Toque nelas para fazer um pedido e ganhar um presente (até 5 por noite). Em datas especiais e no Ano Novo tem **🎆 fogos**.
@@ -105,7 +116,7 @@ Roda no navegador (PC, Android e iPhone) e pode ser **instalado como app** (PWA)
    - **iPhone (Safari):** Compartilhar → *Adicionar à Tela de Início*.
    - **PC (Chrome/Edge):** ícone de instalar na barra de endereço.
 
-> Ao publicar uma atualização, mude `CACHE = 'sossego-v17'` em `sw.js` para `v18`, `v19`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
+> Ao publicar uma atualização, mude `CACHE = 'sossego-v18'` em `sw.js` para `v19`, `v20`... Assim os aparelhos percebem a versão nova: ao abrir ou voltar para o app, ele salva a vila e recarrega sozinho (no meio do jogo, espera você ficar uns segundos parado).
 
 ## Rodar localmente
 
@@ -133,6 +144,9 @@ js/som.js             música e sons (WebAudio, sem arquivos)
 js/vidaui.js          telas da pescaria, bichinhos, aldeões, álbum, tesouro, foto, zoom e avisos
 js/jogos.js           cantinho dos jogos e os minijogos
 js/praca.js           rios, coisas da praça e as construções moinho d'água, estábulo, prefeitura e teatro
+js/regioes.js         regiões novas ao expandir (praia, montanha, pântano, bosque)
+js/horta.js           horta, cozinha, feira de sábado, festa da colheita e patos
+js/mais.js            pincel, aldeões usando a vila, roupas, diário, texto, bateria e ajuda
 js/ui.js              painéis, controles de toque/mouse e loop do jogo
 sw.js                 service worker (funciona offline)
 manifest.webmanifest  dados de instalação do app
