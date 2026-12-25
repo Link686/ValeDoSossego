@@ -15,10 +15,14 @@ const CASAL = {
     { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
     { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' },
   ],
-  PING: 5000, STALE: 20000, MAX_BYTES: 15000, CHUNK: 4000,
+  // o PeerJS recusa mensagens a partir de ~16300 bytes: tudo acima de MAX_BYTES vai em pedaços
+  // conferidos em bytes (acentos e emojis ocupam mais de 1 byte; aspas viram \" dentro do pedaço)
+  PING: 5000, STALE: 20000, MAX_BYTES: 15000, CHUNK: 4000, MAX_PARTS: 600,
+  SNAP_MS: 120000, // a vila inteira só vai de 2 em 2 minutos (uma vila grande passa de 150 KB)
+  MAX_BUFFER: 1000000, // canal entupido (celular lento): espera esvaziar antes de mandar a vila de novo
 };
 // estado da conexão (não vai para o save)
-const LACO = { peer: null, conn: null, st: 'off', why: '', last: 0, retry: null, libP: null, parts: new Map(), sentSnap: '', snapAt: 0, gen: 0, hello: false };
+const LACO = { peer: null, conn: null, st: 'off', why: '', last: 0, retry: null, libP: null, sentSnap: '', snapAt: 0, gen: 0, hello: false };
 
 const lacoOn = () => !!(S && !noSave && S.casal && S.casal.code);
 const lacoLive = () => !!(LACO.conn && LACO.conn.open && LACO.hello && Date.now() - LACO.last < CASAL.STALE);
@@ -55,25 +59,44 @@ function lacoLib() {
 
 // ---------- envio (quebra mensagens grandes) ----------
 const enc = new TextEncoder();
+const byteLen = str => enc.encode(str).length;
 let partSeq = 0;
-function lacoSend(obj) {
+function lacoPieces(str) {
+  const out = []; let at = 0;
+  while (at < str.length) {
+    let size = CASAL.CHUNK, piece = str.slice(at, at + size);
+    // não corta um emoji no meio
+    if (/[\uD800-\uDBFF]$/.test(piece)) { size--; piece = str.slice(at, at + size); }
+    while (size > 64 && byteLen(JSON.stringify({ t: 'part', id: 999999999, i: 99999, n: 99999, s: piece })) > CASAL.MAX_BYTES) { size = Math.floor(size / 2); piece = str.slice(at, at + size); if (/[\uD800-\uDBFF]$/.test(piece)) piece = str.slice(at, at + --size); }
+    out.push(piece); at += piece.length;
+  }
+  return out;
+}
+// big: mensagem que pode esperar (a vila): não empilha se o canal estiver entupido
+function lacoSend(obj, big) {
   const c = LACO.conn; if (!c || !c.open) return false;
   try {
+    const dc = c.dataChannel;
+    if (big && ((dc && dc.bufferedAmount > CASAL.MAX_BUFFER) || c.bufferSize > 200)) return false;
     const str = JSON.stringify(obj);
-    if (enc.encode(str).length <= CASAL.MAX_BYTES) { c.send(obj); return true; }
-    const id = ++partSeq, n = Math.ceil(str.length / CASAL.CHUNK);
-    for (let i = 0; i < n; i++) c.send({ t: 'part', id, i, n, s: str.slice(i * CASAL.CHUNK, (i + 1) * CASAL.CHUNK) });
+    if (byteLen(str) <= CASAL.MAX_BYTES) { c.send(obj); return true; }
+    const parts = lacoPieces(str);
+    if (parts.length > CASAL.MAX_PARTS) return false;
+    const id = ++partSeq;
+    parts.forEach((s, i) => c.send({ t: 'part', id, i, n: parts.length, s }));
     return true;
   } catch (e) { return false; }
 }
-function lacoJoin(msg) {
+// cada conexão junta os próprios pedaços (quem tentar entrar de fora não atrapalha a do par)
+function lacoJoin(conn, msg) {
   if (!msg || msg.t !== 'part') return msg;
-  if (!Number.isInteger(msg.n) || msg.n < 1 || msg.n > 400 || !Number.isInteger(msg.i) || msg.i < 0 || msg.i >= msg.n) return null;
-  let b = LACO.parts.get(msg.id);
-  if (msg.i === 0 || !b) { if (msg.i !== 0) return null; b = { n: msg.n, p: [], got: 0 }; LACO.parts.clear(); LACO.parts.set(msg.id, b); }
+  if (!Number.isInteger(msg.n) || msg.n < 1 || msg.n > CASAL.MAX_PARTS || !Number.isInteger(msg.i) || msg.i < 0 || msg.i >= msg.n) return null;
+  const st = conn._parts || (conn._parts = new Map());
+  let b = st.get(msg.id);
+  if (msg.i === 0 || !b || b.n !== msg.n) { if (msg.i !== 0) return null; b = { n: msg.n, p: [], got: 0 }; st.clear(); st.set(msg.id, b); }
   if (b.p[msg.i] === undefined) { b.p[msg.i] = String(msg.s || ''); b.got++; }
   if (b.got < b.n) return null;
-  LACO.parts.clear();
+  st.clear();
   try { return JSON.parse(b.p.join('')); } catch (e) { return null; }
 }
 
@@ -134,21 +157,27 @@ function lacoDial() {
   const gen = LACO.gen;
   setTimeout(() => { if (gen === LACO.gen && !(conn.open && LACO.hello)) { try { conn.close(); } catch (e) { /* tanto faz */ } if (LACO.conn === conn) LACO.conn = null; lacoLater(4000); } }, 12000);
 }
+// primeiro contato: manda a vila inteira uma vez e marca como enviada (não repete logo em seguida)
+function lacoHi(withKey) {
+  const d = snapshot(), m = { t: 'hi', v: 1, id: S.id, n: S.name, d };
+  if (withKey) m.key = S.casal.key;
+  if (lacoSend(m)) { LACO.sentSnap = JSON.stringify({ ...d, t: 0 }); LACO.snapAt = Date.now(); }
+}
 function lacoWire(conn, gen) {
   const host = S.casal.role === 'host';
   conn.on('open', () => {
     if (gen !== LACO.gen) return;
-    if (!host) { LACO.conn = conn; LACO.hello = false; lacoSend({ t: 'hi', v: 1, key: S.casal.key, id: S.id, n: S.name, d: snapshot() }); }
+    if (!host) { LACO.conn = conn; LACO.hello = false; lacoHi(true); }
   });
   conn.on('data', raw => {
     if (gen !== LACO.gen) return;
-    const msg = lacoJoin(raw); if (!msg || typeof msg !== 'object') return;
+    const msg = lacoJoin(conn, raw); if (!msg || typeof msg !== 'object') return;
     if (host && msg.t === 'hi') {
       if (msg.key !== S.casal.key) { try { conn.send({ t: 'no', why: 'código errado' }); } catch (e) { /* tanto faz */ } setTimeout(() => conn.close(), 500); return; }
       if (S.casal.pid && msg.id !== S.casal.pid) { try { conn.send({ t: 'no', why: 'este laço já é de outra vila' }); } catch (e) { /* tanto faz */ } setTimeout(() => conn.close(), 500); return; }
       if (LACO.conn && LACO.conn !== conn) try { LACO.conn.close(); } catch (e) { /* tanto faz */ }
       LACO.conn = conn; LACO.hello = true; LACO.last = Date.now();
-      lacoSend({ t: 'hi', v: 1, id: S.id, n: S.name, d: snapshot() }); LACO.sentSnap = '';
+      lacoHi(false);
       lacoMeet(msg); return;
     }
     if (conn !== LACO.conn) return;
@@ -230,16 +259,16 @@ setInterval(() => {
     lacoSend({ t: 'p' });
     if (Date.now() - LACO.last > CASAL.STALE) { try { LACO.conn.close(); } catch (e) { /* tanto faz */ } LACO.conn = null; LACO.hello = false; lacoGone(); return; }
     if (LACO.st !== 'live') lacoSet('live');
-    if (Date.now() - LACO.snapAt > 30000) {
-      LACO.snapAt = Date.now();
+    if (Date.now() - LACO.snapAt > CASAL.SNAP_MS) {
       const d = snapshot(), k = JSON.stringify({ ...d, t: 0 });
-      if (k !== LACO.sentSnap) { LACO.sentSnap = k; lacoSend({ t: 'snap', d }); }
+      if (k === LACO.sentSnap) LACO.snapAt = Date.now();
+      else if (lacoSend({ t: 'snap', d }, true)) { LACO.sentSnap = k; LACO.snapAt = Date.now(); }
     }
   } else if (!LACO.retry && LACO.st !== 'error' && LACO.st !== 'connecting') lacoLater(1000);
 }, CASAL.PING);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && lacoOn() && !lacoLive()) { clearTimeout(LACO.retry); LACO.retry = null; lacoStart(); }
-  if (document.visibilityState === 'hidden' && lacoLive()) { LACO.snapAt = 0; LACO.sentSnap = ''; lacoSend({ t: 'snap', d: snapshot() }); }
+  if (document.visibilityState === 'hidden' && lacoLive()) { const d = snapshot(), k = JSON.stringify({ ...d, t: 0 }); if (k !== LACO.sentSnap && lacoSend({ t: 'snap', d }, true)) { LACO.sentSnap = k; LACO.snapAt = Date.now(); } }
 });
 window.addEventListener('online', () => { if (lacoOn() && !lacoLive()) lacoStart(); });
 window.addEventListener('pagehide', () => { try { LACO.peer && LACO.peer.destroy(); } catch (e) { /* tanto faz */ } });
@@ -294,7 +323,7 @@ function casalLate() {
   const _pres = MODALS.presente;
   MODALS.presente = arg => { const h = _pres(arg); return S.casal && S.casal.pid ? h.replace('<button class="btn go" data-a="sendGift">🎁 Embrulhar e enviar</button>', `<div class="actions"><button class="btn go" data-a="lacoGift">💞 Mandar pelo laço para ${esc(lacoName())}</button><button class="btn" data-a="sendGift">🔗 Mandar por link</button></div>`) : h; };
   const _donate = ACTIONS.donate;
-  ACTIONS.donate = (...a) => { const before = S.love; const r = _donate(...a); if (S.love > before && S.casal && S.casal.pid) { LACO.snapAt = 0; if (lacoLive()) lacoSend({ t: 'love', id: rndCode(10), lv: S.love }); } return r; };
+  ACTIONS.donate = (...a) => { const before = S.love; const r = _donate(...a); if (S.love > before && S.casal && S.casal.pid) { if (lacoLive()) lacoSend({ t: 'love', id: rndCode(10), lv: S.love }); } return r; };
   Object.assign(ACTIONS, {
     lacoCreate: () => {
       if (S.casal && S.casal.code) return;

@@ -655,7 +655,7 @@ function parseCode(text) {
       d.ds = cleanDates(d.ds);
       d.pt = Array.isArray(d.pt) ? d.pt.filter(p => Array.isArray(p) && PET_KINDS[p[0]] && /^#[0-9a-f]{6}$/i.test(p[1])).slice(0, 10).map(p => [p[0], p[1], String(p[2] || '').slice(0, 16)]) : [];
       d.b = d.b.filter(b => Array.isArray(b) && BUILDINGS[b[0]] && [1, 2, 3].every(i => Number.isFinite(+b[i])))
-        .map(b => { const o = [b[0], clamp(Math.floor(+b[1]), 0, MAP - 4), clamp(Math.floor(+b[2]), 0, MAP - 4), clamp(Math.floor(+b[3]), 1, 999)]; if (Array.isArray(b[4])) o.push(b[4].slice(0, 4).map(v => Math.floor(+v || 0))); return o; }).slice(0, 1500);
+        .map(b => { const o = [b[0], clamp(Math.floor(+b[1]), 0, MAP - 4), clamp(Math.floor(+b[2]), 0, MAP - 4), clamp(Math.floor(+b[3]), 1, 999)]; if (Array.isArray(b[4])) o.push(b[4].slice(0, 4).map(v => Math.floor(+v || 0))); return o; }).slice(0, 9000);
       return d;
     }
   } catch (e) { /* inválido */ }
